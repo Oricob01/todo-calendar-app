@@ -16,7 +16,10 @@
    COLOUR white ground, near-black ink, one red for working muscles and actions, pale red for helpers
    TYPE Black Han Sans for day titles and big numbers + Noto Sans KR for everything else
    LAYOUT phone first: day poster on top, list under it, bottom tab bar; wider screens put figure beside list */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111113,#f2f2f3);--sub:light-dark(#5d5d64,#a3a3ab);--line:light-dark(#e4e4e8,#2b2b30);--card:light-dark(#f5f5f7,#19191c);--red:light-dark(#e1081b,#ff4a4a);--red2:light-dark(#ffb9bf,#7a2a31);--skin:light-dark(#ececef,#26262b);--mus:light-dark(#d3d3d8,#3b3b42);--okbg:light-dark(#111113,#f2f2f3);--okfg:light-dark(#ffffff,#111113);--warn:light-dark(#fff3d6,#3a2f12)}
+/* 색상: 오래된 휴대폰 브라우저(삼성 인터넷 구버전, iOS 17.4 이하)도 지원하도록 light-dark() 대신 미디어 쿼리 사용 */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#111113;--sub:#5d5d64;--line:#e4e4e8;--card:#f5f5f7;--red:#e1081b;--red2:#ffb9bf;--skin:#ececef;--mus:#d3d3d8;--okbg:#111113;--okfg:#ffffff;--warn:#fff3d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f0f10;--ink:#f2f2f3;--sub:#a3a3ab;--line:#2b2b30;--card:#19191c;--red:#ff4a4a;--red2:#7a2a31;--skin:#26262b;--mus:#3b3b42;--okbg:#f2f2f3;--okfg:#111113;--warn:#3a2f12}}
+:root[data-theme=dark]{--bg:#0f0f10;--ink:#f2f2f3;--sub:#a3a3ab;--line:#2b2b30;--card:#19191c;--red:#ff4a4a;--red2:#7a2a31;--skin:#26262b;--mus:#3b3b42;--okbg:#f2f2f3;--okfg:#111113;--warn:#3a2f12}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -211,6 +214,16 @@ textarea.code{font-size:13px;font-family:ui-monospace,monospace;min-height:120px
 <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>기록</a>
 <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 정보</a>
 </div></nav>
+<noscript><p style="padding:20px;font-size:18px">이 앱은 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+<script>
+/* 시작 오류 안내: 화면이 비어 보이는 대신 원인을 보여 준다 */
+window.FIT4_BOOT_ERR=function(msg){try{if(document.getElementById('bootErr'))return;var d=document.createElement('div');d.id='bootErr';d.setAttribute('role','alert');
+d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#fff3d6;color:#111;border:2px solid #e1081b;border-radius:14px;padding:14px;font:15px/1.5 sans-serif';
+d.innerHTML='<b>화면을 여는 중 문제가 생겼어요.</b><br>아래 내용을 캡처해서 보내 주세요.<br><code style="word-break:break-all">'+String(msg).replace(/[<>&]/g,'')+'</code><br><span style="font-size:13px">'+navigator.userAgent.replace(/[<>&]/g,'')+'</span><br><button type="button" onclick="location.reload()" style="margin-top:8px;min-height:44px;padding:0 16px">다시 열기</button>';
+document.body.appendChild(d)}catch(e){}};
+window.addEventListener('error',function(e){if(!window.FIT4_READY)window.FIT4_BOOT_ERR((e.message||'오류')+(e.lineno?' (줄 '+e.lineno+')':''))});
+setTimeout(function(){if(!window.FIT4_READY)window.FIT4_BOOT_ERR('8초가 지나도 앱이 시작되지 않았어요')},8000);
+</script>
 <script>
 {
 /* ================= 기본 도구 ================= */
@@ -961,7 +974,7 @@ if(S.active&&!S.sessions[S.active])S.active=null;
 closeStale();
 {const tm=LS.get('fit4:timer');if(tm&&tm.end>Date.now()){T=tm;$('#timer').hidden=false;document.body.classList.add('ton');tIv=setInterval(tick,250);tick()}}
 if(SRV)mode='loading';
-renderAll();badge();
+renderAll();badge();window.FIT4_READY=1;var be=document.getElementById('bootErr');if(be)be.remove();
 if((SRV||STATIC)&&'serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register(SRV?'/sw.js':'sw.js').catch(()=>{})}
 window.addEventListener('online',()=>{if(mode==='pending'){if(SRV)connectServer();else pull()}});
 setTimeout(connect,0);
