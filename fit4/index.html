@@ -475,6 +475,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dlg').hidde
 /* ================= 음성 안내 ================= */
 function speak(t){if(!S.profile||!S.profile.voice)return;try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;ss.speak(u)}catch(e){}}
 
+
+function canShareFile(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){return false}}
+
 /* ================= 저장소: 자체 서버 / Claude db / 이 기기 ================= */
 let mode='local',flushing=false,flushT=0,BE=null,acct=null;
 function badge(){const b=$('#badge');const pend=Object.keys(S.dirty).length;
@@ -843,6 +846,7 @@ function renderMe(){const v=$('#v-me');if(!S.profile){v.innerHTML='<p class="mut
  <div class="sec"><h2>데이터</h2><p class="muted">기록은 본인만 볼 수 있는 곳에 저장돼요${SRV?' (이 서버의 내 계정)':' (이 페이지 소유자도 볼 수 없어요)'}. AI 코칭을 켜면 필요한 수치만 AI에 전달돼요. 비밀번호는 암호화해서 저장하고 토큰은 서버에만 있어요.</p>
  <p class="muted">저장 상태: ${mode==='local'?'이 브라우저에만 저장 중':SRV?'서버에 저장, 다른 기기에서 같은 아이디로 로그인하면 같은 기록':'Claude 계정에 비공개 저장, 다른 기기에서도 같은 기록'}</p>
  <div class="row">${SRV&&mode!=='local'?'<a class="btn" id="expS" href="/api/export" download>백업 파일 받기</a>':''}<button class="btn" id="expJ">JSON 백업 복사</button><button class="btn" id="expC">CSV 복사</button>${SRV?'':'<button class="btn" id="expF">파일로 저장</button>'}<button class="btn" id="impB">가져오기</button></div>
+ ${mode==='local'?`<div class="card" style="margin-top:12px"><b>다른 휴대폰으로 옮기기</b><ol style="margin:6px 0 8px;padding-left:20px"><li>이 휴대폰: ${canShareFile()?'"백업 보내기"로 카카오톡 나에게 보내기, 메일 등에 보내기':'"파일로 저장"'}</li><li>새 휴대폰: 같은 링크를 열고 내 정보 → "가져오기" → 받은 파일 선택</li></ol>${canShareFile()?'<button class="btn pri" id="expShare">백업 보내기</button>':''}</div>`:''}
  <div class="row" style="margin-top:10px"><button class="btn" id="wipe">이 기기 기록 지우기</button></div></div>
  <p class="muted">참고: 시작 무게 비율은 Strength Level 기준표 기반 추정, 증량 규칙은 ACSM 2009 진행 모델(2~10%), 주간 볼륨 목표는 ACSM 2026 요약, 여유 횟수 척도는 Zourdos et al., 2016. 운동 라이브러리는 free-exercise-db (퍼블릭 도메인). 추정치이므로 실제 수행으로 조정돼요.</p>`;
  calcPlates();calcRM()}
@@ -920,6 +924,7 @@ document.addEventListener('click',async ev=>{const t=ev.target;if(t.closest('#dl
  if(t.id==='newrec'){dialog(`<h2>복구 코드 새로 받기</h2><p class="muted">새 코드를 받으면 예전 코드는 쓸 수 없어요.</p><form id="nrf"><div class="fld"><label for="nr-p">비밀번호</label><input id="nr-p" type="password" autocomplete="current-password" required></div><p class="err" id="nr-e"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="nr-x">취소</button><button class="btn pri">받기</button></div></form>`,b=>{b.querySelector('#nr-x').onclick=closeDlg;b.querySelector('#nrf').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','recovery',{password:b.querySelector('#nr-p').value});acct.hasRecovery=true;showRecovery(r.recovery,()=>renderMe())}catch(er){b.querySelector('#nr-e').textContent=er.message}}});return}
  if(t.id==='delacct'){dialog(`<h2>계정 삭제</h2><p>계정과 모든 기록이 서버에서 지워지고 되돌릴 수 없어요. 먼저 백업 파일을 받아 두세요.</p><form id="daf"><div class="fld"><label for="da-p">비밀번호</label><input id="da-p" type="password" autocomplete="current-password" required></div><p class="err" id="da-e"></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="da-x">취소</button><button class="btn red">영구 삭제</button></div></form>`,b=>{b.querySelector('#da-x').onclick=closeDlg;b.querySelector('#daf').onsubmit=async e=>{e.preventDefault();try{await api('DELETE','account',{password:b.querySelector('#da-p').value});LS.del(lkey);LS.del('fit4:srvlast');location.reload()}catch(er){b.querySelector('#da-e').textContent=er.message}}});return}
  if(t.id==='expS'){markBackup();return}
+ if(t.id==='expShare'){try{const f=new File([backup()],'fit4-backup-'+today()+'.json',{type:'application/json'});await navigator.share({files:[f],title:'4분할 헬스 코치 백업',text:'새 휴대폰에서 내 정보 → 가져오기로 넣으세요'});markBackup();toast('백업을 보냈어요')}catch(e){if(e&&e.name!=='AbortError')toast('보내기가 안 돼요. "파일로 저장"을 써 주세요')}return}
  if(t.id==='expJ'){await copy(backup(),'JSON 백업을 복사했어요. 메모장 등에 붙여 넣어 보관하세요');markBackup();return}
  if(t.id==='expC'){copy(csv(),'CSV를 복사했어요. 엑셀에 붙여 넣으면 표가 돼요');return}
  if(t.id==='expF'){let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(e){}if(!d){try{const url=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));const l=document.createElement('a');l.href=url;l.download='fit4-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);markBackup();toast('백업 파일을 저장했어요')}catch(e){toast('파일 저장이 안 돼요. JSON 복사를 써 주세요')}return}try{await d.save({filename:'fit4-backup-'+today()+'.json',data:backup()});markBackup();toast('파일을 저장했어요')}catch(e){toast('파일 저장이 취소되었거나 실패했어요')}return}
