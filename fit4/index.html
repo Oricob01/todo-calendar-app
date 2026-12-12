@@ -1028,20 +1028,28 @@ Object.assign(ANIM,{hammer:{...ANIM.bbcurl,fr:J=>X.db(J.ha)},dbcurl:{...ANIM.bbc
 /* 준비 운동 / 마무리 스트레칭 */
 const MOVE={
  w_arm:{n:'팔 크게 돌리기',kf:[{fv:1,h:[6,48]},{fv:1,h:[48,0]},{fv:1,h:[8,-48]},{fv:1,h:[48,0]}],du:[.6,.6,.6,.6],c:'어깨를 크게 돌려 풀어 주기',e:'',w:['',''],p:['sidedelt','frontdelt'],s:['traps']},
- w_jj:{n:'제자리 팔 벌려 뛰기 (가볍게)',kf:[{fv:1,h:[6,48],fw:10},{fv:1,h:[22,-46],fw:30,hy:92}],du:[.45,.45],c:'가볍게 리듬을 타며 몸 데우기',e:'',w:['',''],p:['calves','sidedelt'],s:['quads']},
+ w_jj:{n:'제자리 팔 벌려 뛰기 (가볍게)',kf:[{fv:1,h:[6,48],fw:10},{fv:1,h:[48,0],fw:20,hy:94},{fv:1,h:[22,-46],fw:30,hy:92},{fv:1,h:[48,0],fw:20,hy:94}],du:[.25,.25,.25,.25],c:'가볍게 리듬을 타며 몸 데우기',e:'',w:['',''],p:['calves','sidedelt'],s:['quads']},
  w_sq:{n:'맨몸 스쿼트',kf:[{...STAND,hr:[4,46]},{hip:[86,128],t:28,hu:[0,46],f:[112,164]}],ecc:1,c:'일어나기',e:'팔을 앞으로 뻗으며 앉기',w:['',''],p:['quads','glutes'],s:['hams']},
  w_hinge:{n:'힙 힌지',kf:[{...STAND,hr:[4,46]},{hip:[92,100],t:70,hr:[4,46],f:[112,164]}],ecc:1,c:'엉덩이를 밀며 일어나기',e:'허리를 편 채 엉덩이를 뒤로',w:['',''],p:['hams','glutes'],s:['lowerback']},
  w_lunge:{n:'런지 (맨몸)',kf:[{hip:[108,100],t:0,hr:[0,46],f:[132,164],f2:[84,164]},{hip:[106,128],t:2,hr:[0,46],f:[132,164],f2:[84,164]}],ecc:1,c:'올라오기',e:'내려가기',w:['',''],p:['quads','glutes'],s:['hams']},
  s_chest:{n:'가슴·어깨 앞 스트레칭',hold:1,kf:[{fv:1,h:[50,-2]},{fv:1,h:[54,-4]}],c:'팔을 옆으로 벌려 가슴을 활짝 열기',e:'숨을 길게 내쉬기',w:['',''],p:['chest','frontdelt'],s:[]},
  s_lat:{n:'광배 스트레칭',hold:1,kf:[{fv:1,h:[-10,-48]},{fv:1,h:[-12,-50]}],c:'두 손을 머리 위로 깍지 끼고 위로 늘이기',e:'숨을 길게 내쉬기',w:['',''],p:['lats'],s:['triceps']},
  s_ham:{n:'햄스트링 스트레칭',hold:1,kf:[{hip:[94,100],t:68,hr:[2,48],f:[112,164]},{hip:[92,101],t:72,hr:[2,48],f:[112,164]}],c:'무릎을 살짝만 굽히고 상체를 숙이기',e:'허벅지 뒤가 당기는 만큼만',w:['',''],p:['hams'],s:['lowerback']},
- s_quad:{n:'허벅지 앞 스트레칭',hold:1,kf:[{hip:[110,97],t:0,h:[98,104],ep:'back',f:[98,100],kp:'down',f2:[110,164],kp2:'fwd'},{hip:[110,97],t:0,h:[97,105],ep:'back',f:[97,101],kp:'down',f2:[110,164],kp2:'fwd'}],c:'한 손으로 발목을 잡아 엉덩이 쪽으로',e:'반대쪽도 같은 시간',w:['',''],p:['quads'],s:[]},
+ s_quad:{n:'허벅지 앞 스트레칭',hold:1,kf:[{hip:[110,97],t:4,h:[100,103],ep:'back',f:[100,100],kp:'down',f2:[112,164],kp2:'fwd'},{hip:[110,97],t:2,h:[99,102],ep:'back',f:[99,99],kp:'down',f2:[112,164],kp2:'fwd'}],c:'한 손으로 발목을 잡아 엉덩이 쪽으로',e:'반대쪽도 같은 시간',w:['',''],p:['quads'],s:[]},
  s_calf:{n:'종아리 스트레칭',hold:1,kf:[{hip:[110,104],t:18,h:[164,56],f:[132,164],f2:[76,164]},{hip:[112,105],t:20,h:[164,56],f:[132,164],f2:[76,164]}],c:'벽을 밀며 뒷다리 뒤꿈치를 바닥에',e:'반대쪽도 같은 시간',w:['',''],p:['calves'],s:[],bk:()=>X.pad([168,0],[168,AL.GY],6)}};
 const WARMUP=[['w_arm',30],['w_jj',30],['w_sq',40],['w_hinge',30],['w_lunge',40]];
 const STRETCH=[['s_chest',30],['s_lat',30],['s_ham',30],['s_quad',40],['s_calf',40]];
 const ALT={lats:'latpd',midback:'seatrow',traps:'tbar',chest:'cpress',frontdelt:'dbsp',sidedelt:'latraise',reardelt:'dbrear',biceps:'dbcurl',triceps:'ropepd',forearm:'hammer',abs:'revcr',oblique:'revcr',quads:'gobsq',hams:'legcurl',glutes:'rdl',calves:'calf',lowerback:'rdl'};
 function animOf(e){if(!e)return null;if(ANIM[e.id])return{a:ANIM[e.id],like:null};const b=ALT[e.p[0]];return b&&ANIM[b]?{a:ANIM[b],like:EXM[b]?EXM[b].n:null}:null}
 
+/* 가장 많이 움직이는 지점(손·발목·엉덩이·어깨)의 경로를 점선으로 보여 줘 동작 범위를 한눈에 */
+function trailOf(a){if(a.hold)return'';const ks=a.v==='f'||a.kf[0].fv?['ha','ha2','an']:['ha','an','hip','sh'];const pts=[];const n=a.kf.length;
+ for(let i=0;i<(a.du?n:1);i++){const A=a.kf[i],B=a.kf[(i+1)%n];for(let k=0;k<=12;k++)pts.push(joints(lerpP(A,B,ease(k/12))))}
+ let best=null,bd=6;for(const k of ks){if(!pts[0][k])continue;let d=0;for(let i=1;i<pts.length;i++)d+=Math.hypot(pts[i][k][0]-pts[i-1][k][0],pts[i][k][1]-pts[i-1][k][1]);if(d>bd){bd=d;best=k}}
+ if(!best)return'';const path=k=>pts.map((J,i)=>(i?'L':'M')+J[k][0].toFixed(1)+' '+J[k][1].toFixed(1)).join('');
+ const out=[best];if(best==='ha'&&pts[0].ha2&&(a.kf[0].fv))out.push('ha2');
+ return out.map(k=>`<path d="${path(k)}" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>`).join('')}
+function shadowOf(J){const xs=[J.an[0],J.an2[0]];const cx=(Math.min(...xs)+Math.max(...xs))/2,rx=Math.max(18,Math.abs(xs[0]-xs[1])/2+14);return `<ellipse cx="${cx.toFixed(1)}" cy="${AL.GY}" rx="${rx.toFixed(1)}" ry="3.5" fill="var(--ink)" opacity=".08"/>`}
 /* ---------- 재생기 ---------- */
 function timeline(a,slow){const k=slow?1.5:1;if(a.du){const n=a.kf.length;return a.kf.map((p,i)=>({from:p,to:a.kf[(i+1)%n],dur:a.du[i]*k,ph:'c'}))}
  const [A,B]=a.kf;if(a.hold)return[{from:A,to:B,dur:2,ph:'h'},{from:B,to:A,dur:2,ph:'h2'}];
@@ -1056,7 +1064,7 @@ function say(t,force){if(!t||(LS.get('fit4:amute')&&!force))return;try{const ss=
 function makePlayer(el,a,e,opt={}){for(const Q of [...PLAYERS])if(Q.el===el)PLAYERS.delete(Q);const P={el,a,e,col:segCol(e),slow:!!opt.slow,t0:performance.now(),paused:RM&&!opt.auto,pt:0,seg:-1,cyc:0,onSeg:null,J0:joints(a.kf[0])};
  P.tl=timeline(a,P.slow);P.len=P.tl.reduce((s,x)=>s+x.dur,0);
  P.at=now=>{const el2=((P.paused?P.pt:now)-P.t0)/1000;return Math.max(0,el2)};
- P.render=(pose,J)=>{J=J||joints(pose);P.el.querySelector('.fig-g').innerHTML=(a.bk?a.bk(J,P.J0):'')+drawFig(J,P.col)+(a.fr?a.fr(J,P.J0):'')};
+ P.trail=trailOf(a);P.render=(pose,J)=>{J=J||joints(pose);P.el.querySelector('.fig-g').innerHTML=shadowOf(J)+P.trail+(a.bk?a.bk(J,P.J0):'')+drawFig(J,P.col)+(a.fr?a.fr(J,P.J0):'')};
  P.frame=now=>{const t=P.at(now);if(P.paused&&t===P.lastT)return;P.lastT=t;const cyc=Math.floor(t/P.len);let r=t-cyc*P.len,i=0;while(i<P.tl.length-1&&r>=P.tl[i].dur){r-=P.tl[i].dur;i++}const sg=P.tl[i];
   const k=sg.from===sg.to?0:ease(r/sg.dur);P.render(lerpP(sg.from,sg.to,k));
   if(i!==P.seg||cyc!==P.cyc){const prev=P.seg>=0?P.tl[P.seg]:null;const prevC=P.cyc;P.seg=i;P.cyc=cyc;if(P.onSeg&&!P.paused)P.onSeg(sg,prev,cyc!==prevC);P.cap(sg)}
