@@ -668,7 +668,7 @@ function showRecovery(code,after){dialog(`<h2>복구 코드</h2><p>비밀번호�
  b.querySelector('#rc-go').onclick=()=>{closeDlg();after&&after()}},'recovery')}
 function renderLogin(tab){tab=tab||'login';const T={login:'로그인',join:'가입하기',reset:'비밀번호 다시 정하기'}[tab];
  dialog(`<h2>${T}</h2><p class="muted">${tab==='reset'?'가입할 때 받은 복구 코드로 새 비밀번호를 정해요. 다른 기기의 로그인은 모두 끊겨요.':'한 번 로그인하면 이 기기에서 1년 동안 유지돼요 (쓸 때마다 자동 연장). 기록은 본인만 볼 수 있어요.'}</p>
- <form id="authf"><div class="fld"><label for="a-name">아이디 (2~20자)</label><input id="a-name" autocomplete="username" maxlength="20" required></div>
+ <form id="authf" novalidate><div class="fld"><label for="a-name">아이디 (2~20자)</label><input id="a-name" autocomplete="username" maxlength="20" required></div>
  ${tab==='reset'?'<div class="fld"><label for="a-rc">복구 코드 (예: ABCD-EFGH-JKLM)</label><input id="a-rc" autocomplete="off" autocapitalize="characters" maxlength="20" required></div>':''}
  <div class="fld"><label for="a-pw">${tab==='login'?'비밀번호':'새 비밀번호 (6자 이상)'}</label><input id="a-pw" type="password" autocomplete="${tab==='login'?'current-password':'new-password'}" minlength="6" maxlength="100" required></div>
  ${tab==='join'?'<div class="fld"><label for="a-code">가입 코드 (관리자가 정한 경우만)</label><input id="a-code" maxlength="60" autocomplete="off"></div>':''}
@@ -677,6 +677,9 @@ function renderLogin(tab){tab=tab||'login';const T={login:'로그인',join:'가�
  b.querySelectorAll('[data-auth]').forEach(x=>x.onclick=()=>renderLogin(x.dataset.auth));
  b.querySelector('#authf').onsubmit=async ev=>{ev.preventDefault();const er=b.querySelector('#a-err');er.textContent='';const btn=b.querySelector('#authf .pri');btn.disabled=true;
   const name=b.querySelector('#a-name').value.trim(),pw=b.querySelector('#a-pw').value;
+  if(name.length<2||name.length>20){er.textContent='아이디는 2~20자로 넣어 주세요';btn.disabled=false;b.querySelector('#a-name').focus();return}
+  if(tab!=='login'&&pw.length<6){er.textContent='비밀번호는 6자 이상으로 넣어 주세요';btn.disabled=false;b.querySelector('#a-pw').focus();return}
+  if(!pw){er.textContent='비밀번호를 넣어 주세요';btn.disabled=false;b.querySelector('#a-pw').focus();return}
   try{let r;if(tab==='login')r=await api('POST','login',{name,password:pw});else if(tab==='join')r=await api('POST','register',{name,password:pw,code:b.querySelector('#a-code').value});else r=await api('POST','reset',{name,code:b.querySelector('#a-rc').value,new:pw});
    if(r&&r.recovery)showRecovery(r.recovery,()=>connectServer());else{closeDlg();await connectServer()}}
   catch(e){er.textContent=e.message;btn.disabled=false}}},'login')}
@@ -938,7 +941,7 @@ function drawChart(){const el=$('#chart');if(chartRO){chartRO.disconnect();chart
 
 /* ================= 내 정보 ================= */
 function profileForm(p,first){p=p||{};const days=p.days||[1,2,4,5];const pain=p.pain||[];const unit=p.unit||'kg';
- return `<form id="pform"><div class="fg">
+ return `<form id="pform" novalidate><div class="fg">
  <div class="fld"><label for="p-sex">성별</label><select id="p-sex"><option value="m" ${p.sex!=='f'?'selected':''}>남</option><option value="f" ${p.sex==='f'?'selected':''}>여</option></select></div>
  <div class="fld"><label for="p-unit">무게 단위</label><select id="p-unit"><option value="kg" ${unit==='kg'?'selected':''}>kg</option><option value="lb" ${unit==='lb'?'selected':''}>lb (파운드)</option></select></div>
  <div class="fld"><label for="p-bw">체중 (모르면 비워도 됨)</label><input id="p-bw" type="number" inputmode="decimal" step="any" value="${esc(p.bw||'')}" placeholder="${unit==='lb'?'예: 165':'예: 75'}"></div>
@@ -954,11 +957,11 @@ function profileForm(p,first){p=p||{};const days=p.days||[1,2,4,5];const pain=p.
  <p class="err" id="p-err"></p>
  <button class="btn pri big">${first?'시작하기':'프로필 저장'}</button></form>`}
 function readProfile(first,root){const q=s=>root.querySelector(s);const old=S.profile||{};const unit=q('#p-unit').value;const bwS=q('#p-bw').value.trim();const bw=bwS===''?null:Number(bwS);const [lo,hi]=unit==='lb'?[44,660]:[20,300];
- if(bw==null&&first){q('#p-err').textContent='체중을 넣어 주세요. 시작 무게를 추정하는 데 꼭 필요해요';q('#p-bw').focus();return null}
+ if(bw==null&&(first||old.bw)){q('#p-err').textContent='체중을 넣어 주세요. 시작 무게를 추정하는 데 꼭 필요해요';q('#p-bw').focus();return null}
  if(bw!=null&&(!Number.isFinite(bw)||bw<lo||bw>hi)){q('#p-err').textContent=`체중은 ${lo}~${hi}${unit} 사이로 넣어 주세요`;q('#p-bw').focus();return null}
  const days=[...root.querySelectorAll('#p-days [aria-pressed=true]')].map(b=>+b.dataset.day);if(!days.length){q('#p-err').textContent='운동 요일을 하루 이상 골라 주세요';return null}
  const p={...old,sex:q('#p-sex').value,bw,exp:q('#p-exp').value,goal:q('#p-goal').value,days,unit};
- if(!first){const an=q('#p-age').value.trim();if(an!==''){const n=Math.round(+an);if(!(n>=10&&n<=99)){q('#p-err').textContent='나이는 10~99 사이로 넣어 주세요';return null}p.ageN=n;p.age=ageBucket(n)}const ht=q('#p-ht').value.trim();p.ht=ht===''?null:Math.min(230,Math.max(100,Number(ht)||0))||null;p.rest=+q('#p-rest').value;p.pain=[...root.querySelectorAll('#p-pain [aria-pressed=true]')].map(b=>b.dataset.painp);if(p.painD){p.painD={...p.painD};for(const r of Object.keys(p.painD))if(!p.pain.includes(r))delete p.painD[r]}p.voice=q('#p-voice').checked}
+ if(!first){const an=q('#p-age').value.trim();if(an!==''){const n=Math.round(+an);if(!(n>=10&&n<=99)){q('#p-err').textContent='나이는 10~99 사이로 넣어 주세요';q('#p-age').focus();return null}p.ageN=n;p.age=ageBucket(n)}const ht=q('#p-ht').value.trim();if(ht!==''&&!(+ht>=100&&+ht<=230)){q('#p-err').textContent='키는 100~230cm 사이로 넣어 주세요';q('#p-ht').focus();return null}p.ht=ht===''?null:+ht;p.rest=+q('#p-rest').value;p.pain=[...root.querySelectorAll('#p-pain [aria-pressed=true]')].map(b=>b.dataset.painp);if(p.painD){p.painD={...p.painD};for(const r of Object.keys(p.painD))if(!p.pain.includes(r))delete p.painD[r]}p.voice=q('#p-voice').checked}
  else{p.age=p.age||'a20';p.pain=p.pain||[];p.rest=p.rest||100;p.voice=false}
  return p}
 /* 단위를 바꾸면 지난 기록과 기구 설정도 함께 바꾼다 */
