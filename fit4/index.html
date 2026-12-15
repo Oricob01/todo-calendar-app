@@ -258,6 +258,18 @@ input.flash{outline:3px solid var(--red);transition:outline .3s}
 .feel{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
 .asm-sum{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.asm-sum>div{display:flex;flex-direction:column}
 .rthow{margin:6px 0;font-size:14px}
+/* 카메라 횟수 세기 */
+.camv{position:fixed;inset:0;z-index:60;background:#0d0d10;color:#fff;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto}
+.camh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.camstage{position:relative;flex:1;min-height:260px;background:#000;border-radius:14px;overflow:hidden}
+.camstage video,.camstage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.camstage .mir{transform:scaleX(-1)}
+.camn{position:absolute;top:8px;right:12px;font-size:64px;font-weight:800;line-height:1;text-shadow:0 2px 8px #000}
+.cams{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.6);border-radius:10px;padding:8px 10px;font-size:15px;text-align:center}
+.camfb{min-height:1.4em;margin:0;font-size:15px}
+.camb .btn{min-height:48px}
+.camv .how{color:#ddd}.camv .muted{color:#aaa}
+.camv .btn:not(.pri){background:#222;color:#fff;border-color:#444}
 </style>
 </head>
 <body>
@@ -801,7 +813,7 @@ function renderSheet(){if(!cur)return;const e=EXM[cur.id];if(!e){closeSheet();re
  <table class="sets"><thead><tr><th>세트</th><th>지난번</th>${r.body?'':`<th>${u}</th>`}<th>${r.body?r.unit:'횟수'}</th><th class="rirh">여유 횟수</th><th>완료</th></tr></thead><tbody>${trs.join('')}</tbody></table>
  <p class="muted">여유 횟수(RIR): 세트를 끝냈을 때 더 할 수 있었던 횟수. 대부분 1~3회 남기고, 마지막 세트만 0~1회까지 괜찮아요.</p>
  ${feelHTML(e,done.length,r.sets)}
- <div class="row"><button class="btn sm" id="addset">세트 추가</button>${rows>r.sets&&rows>done.length?'<button class="btn sm" id="delset">빈 세트 빼기</button>':''}</div>
+ <div class="row"><button class="btn sm" id="addset">세트 추가</button>${typeof visCfg=='function'&&visCfg(e.id)?`<button class="btn sm" data-cam="${esc(e.id)}">📷 카메라로 횟수 세기</button>`:''}${rows>r.sets&&rows>done.length?'<button class="btn sm" id="delset">빈 세트 빼기</button>':''}</div>
  <details class="how" open><summary>하는 법${enNote?' (영어 원문)':''}</summary>${e.steps.length?`<ol class="steps">${e.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="muted">설명이 없어요.</p>'}${e.br?`<p><b>호흡</b> · ${esc(e.br)}</p>`:''}${enNote&&aiReady()?'<button class="btn sm" id="aiTr">AI로 한국어 설명 만들기</button><div class="out" id="aiTrOut"></div>':''}</details>
  ${e.mis.length?`<details class="how"><summary>흔한 실수</summary><ul class="mis">${e.mis.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.set?`<p><b>기구 팁</b> · ${esc(e.set)}</p>`:''}</details>`:''}
  ${r.body?`<details class="how"><summary>난이도 단계</summary><ol>${e.vars.map((x,i)=>`<li>${i===r.lvl?'<b>'+esc(x)+' (지금)</b>':esc(x)}</li>`).join('')}</ol><p class="muted">모든 세트에서 목표를 채우면 ${e.mode==='time'?'10초':'5회'}씩 늘리고, ${e.cap}${r.unit}에 닿으면 다음 단계로 넘어가요.</p></details>`:''}
@@ -827,7 +839,7 @@ function completeSet(n){const e=EXM[cur.id],r=recommend(e.id),done=exSets(e.id);
   const lastTop=r.hist.length?r.hist[r.hist.length-1].top:null;
   if(lastTop&&w>lastTop*1.5&&!(pend[n]&&pend[n].ok)){pend[n]={...(pend[n]||{}),ok:1};er.textContent=`지난번(${num(lastTop)}${U()})보다 50% 넘게 무거워요. 맞으면 완료를 한 번 더 누르세요`;return}}
  const pr0=pend[n]||{};const s=startSession(dayOf(e.id));const now=Date.now();
- const set={sid:'x'+rid(),ex:e.id,n:n+1,type:'s',w,r:rv,rir:pr0.rir??null,pain:!!pr0.pain,t:now,u:now};
+ const set={sid:'x'+rid(),ex:e.id,n:n+1,type:'s',w,r:rv,rir:pr0.rir??null,pain:!!pr0.pain,...(pr0.src==='cam'?{src:'cam'}:{}),t:now,u:now};
  if(!r.body&&w>0){const v=e1(w,rv,set.rir);if((r.best.e1&&v>r.best.e1+.01&&rv<=12)||(r.best.w&&w>r.best.w))set.pr=1}
  s.sets.push(set);touch(s);delete pend[n];renderSheet();
  if(set.pr){toast('최고 기록 경신! PR');celebrate()}
@@ -995,6 +1007,7 @@ function renderMe(){const v=$('#v-me');if(!S.profile){v.innerHTML='<p class="mut
  <li><b>저장하는 것</b>: 프로필(성별·나이·키·체중·단위·목표·운동 요일), 안전 질문 답, 통증 부위와 정도, 운동 기록(무게·횟수·여유 횟수·통증 표시), 기구 설정, 체중 기록. 이름·연락처는 받지 않아요.</li>
  <li><b>저장 위치</b>: ${SRV?'이 서버의 내 계정 (비밀번호는 PBKDF2로 암호화, 로그인 토큰은 서버에만)':mode==='local'?'이 브라우저 안 (서버로 보내지 않아요. 페이지 운영자도 볼 수 없어요)':'Claude 계정의 비공개 저장소 (본인만 볼 수 있어요)'}</li>
  <li><b>AI로 보내는 것</b>: AI 코칭을 켜고 AI 버튼을 누른 경우에만, 그 질문에 필요한 운동 기록 요약과 수치(단계·체중·통증 부위 등)를 보내요. 아이디·비밀번호는 보내지 않아요. AI가 무게를 직접 정하거나 루틴을 마음대로 바꾸지 않아요.</li>
+ <li><b>카메라</b>: "카메라로 횟수 세기"를 누를 때만 켜고, 영상은 이 기기 안에서만 분석해요. 저장·전송하지 않고 센 횟수만 남아요.</li>
  <li><b>건강 정보</b>: 통증·안전 질문은 운동을 고르는 기준으로만 쓰고, 진단이 아니에요.</li>
  <li><b>지우기</b>: 아래 "이 기기 기록 지우기"${SRV?', 계정 삭제 시 서버 기록도 모두 삭제':''}. 백업 파일은 본인이 직접 관리해요.</li></ul>${STATIC||SRV?'<p class="muted"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내 전문</a></p>':''}</details>
  <p class="muted">저장 상태: ${mode==='local'?'이 브라우저에만 저장 중':SRV?'서버에 저장, 다른 기기에서 같은 아이디로 로그인하면 같은 기록':'Claude 계정에 비공개 저장, 다른 기기에서도 같은 기록'}</p>
@@ -1808,6 +1821,107 @@ function gymDialog(){const p=S.profile||{};
     b3.querySelector('#swOk').onclick=()=>{const R2=routine();for(const [a,to] of sw){for(const d of DK()){const i=R2.days[d].indexOf(a);if(i<0)continue;if(to){R2.days[d][i]=to;const c=doseOf(a);if(!R2.dose[to])R2.dose[to]=EXM[to].mode?{sets:c.sets,min:0,max:0}:{sets:c.sets,min:Math.max(c.min,8),max:Math.max(c.max,12)}}else if(R2.days[d].length>1)R2.days[d].splice(i,1)}}
      save('routine');closeDlg();renderAll();toast('있는 기구에 맞게 바꿨어요')}})}})}
 document.addEventListener('click',ev=>{const t=ev.target;if(t.closest('#dlg'))return;if(t.id==='gymBtn'||t.id==='gymBtnR'){gymDialog();return}if(t.id==='flexBtn'||t.id==='flexBtnR'){flexGuide();return}});
+
+/* ================= 카메라로 횟수 세기 (베타) =================
+   휴대폰 카메라 영상에서 관절 위치를 추정(MediaPipe Pose Landmarker, 기기 안에서만 처리)하고,
+   운동별 "늘었다 줄었다 하는 거리"로 반복을 센다. 영상은 저장하거나 전송하지 않는다.
+   - 스쿼트·런지: 엉덩이↔발목 거리 (앞·옆 어느 방향에서 찍어도 서 있을 때보다 짧아짐)
+   - 푸시업: 어깨↔손목 거리
+   거리는 처음 바르게 선(또는 팔을 편) 자세를 기준(1.0)으로 나눈 비율로 본다. */
+const VIS={
+ bwsq:{k:'squat',n:'스쿼트',pairs:[[23,27],[24,28]],down:.84,up:.93,deep:.74,deepMsg:'조금 더 깊게 앉아 보세요',
+  place:'휴대폰을 허리 높이에 세우고 2~3m 떨어져 머리부터 발까지 다 보이게 하세요. 앞이나 옆 어느 쪽에서 찍어도 돼요.'},
+ lunge:{k:'squat',n:'런지',pairs:[[23,27],[24,28]],down:.86,up:.94,deep:.78,deepMsg:'뒷무릎을 조금 더 내려 보세요',note:'양쪽을 합쳐서 세요',
+  place:'옆에서 2~3m 떨어져 머리부터 발까지 다 보이게 하세요.'},
+ pushup:{k:'push',n:'푸시업',pairs:[[11,15],[12,16]],down:.78,up:.9,deep:.68,deepMsg:'가슴을 조금 더 내려 보세요',line:true,
+  place:'휴대폰을 바닥에 세우고 옆에서 1.5~2m 떨어져 머리부터 발끝까지 보이게 하세요.'},
+ wallpu:{k:'push',n:'벽·책상 푸시업',pairs:[[11,15],[12,16]],down:.8,up:.91,deep:.7,deepMsg:'가슴을 조금 더 가까이',
+  place:'옆에서 1.5~2m 떨어져 상체와 팔이 다 보이게 하세요.'}};
+VIS.gobsq={...VIS.bwsq,n:'고블릿 스쿼트'};
+function visCfg(id){return VIS[id]||null}
+const visLmDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function visAngle(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=Math.hypot(...v1)*Math.hypot(...v2);if(!d)return 180;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
+/* 반복 세기 상태 기계: 순수 함수라 테스트로 검사한다. frame={t:ms, lm:[{x,y,visibility}] (픽셀 좌표)} */
+function repCounter(cfg){const st={reps:0,phase:'wait',ready:0,base:0,buf:[],r:1,min:1,tDown:0,lineMin:180,last:null,status:'need-body',hist:[]};
+ const side=lm=>{let best=null,bv=-1;for(const [a,b] of cfg.pairs){const A=lm[a],B=lm[b];if(!A||!B)continue;const v=Math.min(A.visibility??1,B.visibility??1);if(v>bv){bv=v;best=[A,B,a]}}return best&&{A:best[0],B:best[1],vis:bv,left:best[2]%2===1}};
+ st.push=f=>{const s=side(f.lm||[]);if(!s||s.vis<.5){st.status='need-body';st.ready=0;return st}
+  const d=visLmDist(s.A,s.B);if(d<4){st.status='need-body';return st}
+  /* 기준 잡기: 0.6초 이상 거의 같은 자세(±6%)로 멈추면 그 거리를 1.0으로 삼는다 (프레임 수가 아니라 시간 기준이라 느린 기기도 같다) */
+  if(st.phase==='wait'){st.buf.push([f.t,d]);while(st.buf.length&&f.t-st.buf[0][0]>900)st.buf.shift();
+   const ds=st.buf.map(x=>x[1]),mx=Math.max(...ds),mn=Math.min(...ds),span=f.t-st.buf[0][0];
+   if(ds.length>=4&&span>=600&&mn>mx*.94){st.base=ds.slice().sort((a,b)=>a-b)[ds.length>>1];st.phase='up';st.status='ready';st.r=1}
+   else{st.status='hold-still';if(mn<=mx*.94)st.buf=[[f.t,d]]}return st}
+  const raw=d/st.base;st.r=st.r*.5+raw*.5;st.status='counting';
+  /* 사람이 카메라 쪽으로 움직여 크기가 바뀌면 서 있는 동안 기준을 천천히 다시 맞춘다 */
+  if(st.phase==='up'){if(raw>1.06)st.base=d;else if(raw>.97)st.base=st.base*.97+d*.03}
+  if(cfg.line&&f.lm[11]&&f.lm[23]&&f.lm[27]){const L=s.left?[11,23,27]:[12,24,28];const a=visAngle(f.lm[L[0]],f.lm[L[1]],f.lm[L[2]]);if(st.phase==='down')st.lineMin=Math.min(st.lineMin,a)}
+  if(st.phase==='up'&&st.r<cfg.down){st.phase='down';st.min=st.r;st.tDown=f.t;st.lineMin=180}
+  else if(st.phase==='down'){st.min=Math.min(st.min,st.r);
+   if(st.r>cfg.up){st.phase='up';const dur=(f.t-st.tDown)/1000;
+    if(dur>=.35){st.reps++;const issues=[];if(st.min>cfg.deep)issues.push(cfg.deepMsg);if(dur<.9)issues.push('조금 더 천천히 (내려가는 데 1~2초)');if(cfg.line&&st.lineMin<140)issues.push('몸을 머리부터 발끝까지 일자로');
+     st.last={n:st.reps,depth:Math.round((1-st.min)*100),dur:Math.round(dur*10)/10,line:Math.round(st.lineMin),issues};st.hist.push(st.last)}}}
+  return st};
+ return st}
+
+/* ---------- 화면 ---------- */
+let VS=null,visLM=null,visLMp=null;
+function visBase(){return new URL(SRV?'/vision/':'vision/',location.href).href}
+async function visLoad(){if(visLM)return visLM;if(visLMp)return visLMp;
+ visLMp=(async()=>{const mp=await import(visBase()+'vision_bundle.mjs');const fs=await mp.FilesetResolver.forVisionTasks(visBase()+'wasm');
+  const mk=dl=>mp.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:visBase()+'pose_landmarker_lite.task',delegate:dl},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{visLM=await mk('GPU')}catch(e){visLM=await mk('CPU')}return visLM})();
+ try{return await visLMp}catch(e){visLMp=null;throw e}}
+function visOpen(id){const cfg=visCfg(id);if(!cfg)return;visClose();
+ const el=document.createElement('div');el.id='camv';el.className='camv';el.setAttribute('role','dialog');el.setAttribute('aria-label','카메라로 횟수 세기');
+ el.innerHTML=`<div class="camh"><b>📷 ${esc(cfg.n)} 횟수 세기 <span class="tag">베타</span></b><button class="btn sm" id="camX">닫기</button></div>
+ <div class="camstage"><video id="camV" playsinline muted></video><canvas id="camC"></canvas><div class="camn" id="camN" aria-live="polite">0</div><div class="cams" id="camS">카메라를 켜는 중…</div></div>
+ <p class="camfb" id="camF" aria-live="polite"></p>
+ <div class="row camb"><button class="btn" id="camM" aria-label="1회 빼기">−1</button><button class="btn" id="camP" aria-label="1회 더하기">+1</button><button class="btn" id="camFlip">카메라 전환</button><button class="btn pri grow" id="camOk">끝내고 기록 칸에 넣기</button></div>
+ <details class="how"><summary>잘 세려면</summary><ul><li>${esc(cfg.place)}</li><li>처음에 바른 시작 자세로 1초 멈추면 기준을 잡고 세기 시작해요.</li><li>밝은 곳에서, 몸에 붙는 옷이면 더 정확해요. 잘못 세면 −1/+1로 고치세요.</li>${cfg.note?`<li>${esc(cfg.note)}</li>`:''}</ul>
+ <p class="muted">영상은 이 기기 안에서만 분석하고 저장하거나 보내지 않아요. 자세 안내는 영상에서 보이는 기준일 뿐 진단이 아니에요. 아프면 숫자와 상관없이 멈추세요.</p></details>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ VS={id,cfg,ctr:repCounter(cfg),facing:'user',stream:null,raf:0,lastT:-1,said:0,adj:0};
+ el.querySelector('#camX').onclick=visClose;
+ el.querySelector('#camM').onclick=()=>{VS.adj--;visDraw()};el.querySelector('#camP').onclick=()=>{VS.adj++;visDraw()};
+ el.querySelector('#camFlip').onclick=()=>{VS.facing=VS.facing==='user'?'environment':'user';visCam()};
+ el.querySelector('#camOk').onclick=visFinish;
+ el.addEventListener('keydown',e=>{if(e.key==='Escape')visClose()});
+ visCam()}
+function visCount(){return VS?Math.max(0,VS.ctr.reps+VS.adj):0}
+function visStatus(t){const s=document.getElementById('camS');if(s)s.textContent=t}
+async function visCam(){if(!VS)return;const my=VS;cancelAnimationFrame(my.raf);if(my.stream){my.stream.getTracks().forEach(t=>t.stop());my.stream=null}
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){visStatus('이 화면에서는 카메라를 쓸 수 없어요. https 주소의 앱(공개 링크·홈 화면 앱)에서 열어 주세요.');return}
+ try{my.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:my.facing,width:{ideal:640},height:{ideal:480}},audio:false})}
+ catch(e){visStatus(e&&e.name==='NotAllowedError'?'카메라 권한이 거부됐어요. 브라우저 설정에서 이 사이트의 카메라를 허용해 주세요. (Claude 앱 안에서는 카메라가 막혀 있을 수 있어요)':'카메라를 열 수 없어요: '+(e&&e.name||'알 수 없는 오류'));return}
+ if(VS!==my){my.stream.getTracks().forEach(t=>t.stop());return}
+ const v=document.getElementById('camV');v.srcObject=my.stream;v.classList.toggle('mir',my.facing==='user');try{await v.play()}catch(e){}
+ visStatus('인식 모델 불러오는 중… (처음 한 번 약 20MB)');
+ let lm;try{lm=await visLoad()}catch(e){console.warn('자세 인식 모델 불러오기 실패',e);visStatus('인식 모델을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.');return}
+ if(VS!==my)return;visStatus('머리부터 발까지 보이게 서 주세요');
+ const loop=()=>{if(VS!==my)return;my.raf=requestAnimationFrame(loop);if(v.readyState<2)return;const t=performance.now();if(t-my.lastT<45)return;my.lastT=t;
+  let res;try{res=lm.detectForVideo(v,t)}catch(e){return}
+  const W=v.videoWidth,H=v.videoHeight;const L=(res.landmarks&&res.landmarks[0])||null;
+  const lmPx=L?L.map(p=>({x:p.x*W,y:p.y*H,visibility:p.visibility})):[];
+  const before=my.ctr.reps;my.ctr.push({t,lm:lmPx});visDraw(lmPx,W,H);
+  if(my.ctr.reps>before){const c=visCount();if(S.profile&&S.profile.voice)try{say(String(c),1)}catch(e){}if(navigator.vibrate)navigator.vibrate(40)}};
+ loop()}
+const VIS_BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+function visDraw(lm,W,H){if(!VS)return;const st=VS.ctr;const n=document.getElementById('camN');if(n)n.textContent=visCount();
+ const msg={'need-body':'몸 전체가 화면에 보이게 해 주세요','hold-still':'시작 자세로 1초 멈춰 주세요','ready':'기준 잡았어요. 시작!','counting':st.phase==='down'?'내려가는 중…':'올라왔어요'}[st.status]||'';visStatus(msg);
+ const fb=document.getElementById('camF');if(fb&&st.last){const L=st.last;fb.innerHTML=`<b>${L.n}회</b> · 깊이 ${L.depth}% · ${L.dur}초${L.issues.length?' · '+L.issues.map(esc).join(', '):' · 좋아요 👍'}`}
+ const c=document.getElementById('camC');if(!c||!lm||!W)return;if(c.width!==W){c.width=W;c.height=H}const g=c.getContext('2d');g.clearRect(0,0,W,H);
+ c.classList.toggle('mir',VS.facing==='user');if(!lm.length)return;
+ g.lineWidth=Math.max(3,W/160);g.strokeStyle=st.status==='counting'?'#38d39f':'#ffcc4d';g.fillStyle='#fff';
+ for(const [a,b] of VIS_BONES){const A=lm[a],B=lm[b];if(!A||!B||(A.visibility??1)<.4||(B.visibility??1)<.4)continue;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(B.x,B.y);g.stroke()}
+ for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){const p=lm[i];if(!p||(p.visibility??1)<.4)continue;g.beginPath();g.arc(p.x,p.y,g.lineWidth*1.3,0,7);g.fill()}}
+function visClose(){if(VS){cancelAnimationFrame(VS.raf);if(VS.stream)VS.stream.getTracks().forEach(t=>t.stop())}VS=null;const el=document.getElementById('camv');if(el)el.remove();document.body.style.overflow=''}
+function visFinish(){if(!VS)return;const n=visCount(),id=VS.id;visClose();if(!n){toast('센 횟수가 없어요');return}
+ if(!cur||cur.id!==id){toast(`${n}회 셌어요`);return}
+ const done=exSets(id);const k=done.length;const rIn=document.getElementById('r-'+k);
+ if(!rIn){toast(`${n}회 셌어요. 세트 칸이 없어 직접 넣어 주세요`);return}
+ rIn.value=n;pend[k]={...(pend[k]||{}),src:'cam'};rIn.scrollIntoView({block:'center',behavior:'smooth'});rIn.focus();
+ toast(`${n}회를 ${k+1}세트 칸에 넣었어요. 맞으면 완료를 누르세요`)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-cam]');if(t)visOpen(t.dataset.cam)});
 
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
