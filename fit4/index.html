@@ -287,6 +287,12 @@ input.flash{outline:3px solid var(--red);transition:outline .3s}
 @media(max-width:350px){.recq{grid-template-columns:1fr;gap:4px}}
 .ring small,.flame small{font-size:12px}
 a.yt{display:inline-block;padding:12px 0}
+.figleg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;padding:4px 8px 6px;font-size:12px;color:var(--sub)}
+.figleg span{display:inline-flex;align-items:center;gap:4px}.figleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+.pose{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pose dl{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;margin:8px 0 0}.pose dt{font-weight:700;color:var(--sub);font-size:14px}.pose dd{margin:0;font-size:15px;line-height:1.45}
+.warmc.done{display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -477,6 +483,79 @@ const LIBM={chest:['chest'],lats:['lats'],'middle back':['midback'],'lower back'
 const LIBMN={chest:'가슴',lats:'광배','middle back':'등 중앙','lower back':'허리',traps:'승모',biceps:'이두',triceps:'삼두',forearms:'전완',shoulders:'어깨',abdominals:'복근',quadriceps:'대퇴사두',hamstrings:'햄스트링',glutes:'둔근',calves:'종아리',adductors:'내전근',abductors:'외전근',neck:'목'};
 const LIBE={barbell:'barbell','e-z curl bar':'barbell',dumbbell:'dumbbell',kettlebells:'dumbbell',cable:'cable',machine:'machine','body only':'body',bands:'body','medicine ball':'body','exercise ball':'body','foam roll':'body',other:'machine'};
 const LIBEN={barbell:'바벨','e-z curl bar':'EZ바',dumbbell:'덤벨',kettlebells:'케틀벨',cable:'케이블',machine:'머신','body only':'맨몸',bands:'밴드','medicine ball':'메디신볼','exercise ball':'짐볼',other:'기타'};
+
+/* ================= 자세 체크: 운동마다 발·무릎·상체·팔·손·손가락·시선 =================
+   기준 너비: 골반너비(주먹 두 개), 어깨너비(양 어깨 끝 사이), 한 뼘(엄지~새끼 약 20cm).
+   각도는 눈으로 가늠하는 값이라 "약"으로 쓴다. 기구·체형에 따라 편한 쪽으로 조금씩 조절한다 */
+const POSEK=[['ft','발'],['kn','무릎'],['bd','상체·허리'],['ar','팔·팔꿈치'],['hd','손·그립'],['fg','손가락'],['ey','시선·머리']];
+const POSE={
+ latpd:{ft:'발바닥 전체를 바닥에, 골반너비',kn:'약 90도로 굽혀 패드 아래에 고정',bd:'가슴을 들고 약 10~20도만 뒤로',ar:'당길 때 팔꿈치가 옆구리 쪽으로 내려오며 아래팔은 바닥과 수직',hd:'어깨너비보다 한 뼘씩 넓게, 손등이 얼굴 쪽 (오버그립)',fg:'엄지를 바 위에 얹는 그립(썸리스)도 좋아요. 손가락은 갈고리처럼 걸고 꽉 쥐지 않기',ey:'정면이나 바를 살짝 위로'},
+ seatrow:{ft:'발판 가운데, 골반너비',kn:'살짝 굽혀 잠그지 않기',bd:'허리를 세우고 상체는 수직 ±10도 안에서',ar:'팔꿈치를 몸통 옆에 붙여 뒤로, 끝에서 팔꿈치가 몸통보다 조금 뒤',hd:'V바: 손바닥이 마주 보게 (중립)',fg:'손가락으로 걸고 엄지로 감싸기. 손목은 일자',ey:'정면'},
+ tbar:{ft:'발판에 발 전체, 골반너비',kn:'편하게 굽힘',bd:'가슴을 패드에 붙인 채 떼지 않기',ar:'팔꿈치를 몸통과 약 45도로 뒤로',hd:'손잡이 종류에 따라 중립 또는 오버그립',fg:'손목을 꺾지 말고 손가락으로 걸기',ey:'패드 앞 바닥 (목을 들지 않기)'},
+ sapd:{ft:'골반너비, 한 걸음 뒤로',kn:'살짝 굽힘',bd:'엉덩이를 뒤로 빼고 상체 약 30도 숙임, 허리 일자',ar:'팔꿈치를 약 10~20도 굽힌 채 끝까지 고정',hd:'바: 어깨너비 오버그립 / 로프: 손바닥 마주 보게',fg:'새끼손가락 쪽에 힘을 주면 광배에 잘 들어가요',ey:'앞쪽 바닥 약 2m'},
+ bbcurl:{ft:'골반너비, 발끝 정면',kn:'살짝 풀기',bd:'허리를 세우고 상체를 움직이지 않기',ar:'팔꿈치를 옆구리에 붙여 고정, 위에서 팔꿈치가 앞으로 나오지 않기',hd:'어깨너비 언더그립 (손바닥이 위)',fg:'엄지로 감싸고 새끼손가락 쪽을 꽉. 손목은 곧게',ey:'정면'},
+ hammer:{ft:'골반너비',kn:'살짝 풀기',bd:'허리를 세우고 흔들지 않기',ar:'팔꿈치를 옆구리에 고정',hd:'손바닥이 서로 마주 보게 (엄지가 위)',fg:'덤벨 손잡이 가운데를 감싸 쥐기',ey:'정면'},
+ bench:{ft:'어깨너비보다 조금 넓게, 발바닥 전체를 바닥에, 발끝 약 15~30도 바깥',kn:'약 90도 안팎',bd:'날개뼈를 모아 아래로, 엉덩이·등·뒤통수는 벤치에',ar:'내릴 때 팔꿈치가 몸통과 약 45~70도 (90도로 벌리지 않기), 아래팔은 바닥과 수직',hd:'어깨너비보다 조금 넓게 (주먹 하나씩), 손목이 바 아래에 오게',fg:'엄지로 바를 반드시 감싸기 (엄지를 빼는 그립은 위험)',ey:'바 바로 아래로 눈이 오게 누워 천장을 보기'},
+ incdb:{ft:'어깨너비, 바닥에 단단히',kn:'약 90도',bd:'벤치 약 30도, 날개뼈 모으기',ar:'내릴 때 팔꿈치가 몸통과 약 45~60도',hd:'손바닥이 발 쪽을 향하거나 살짝 안쪽 (반쯤 돌린 그립이 어깨에 편해요)',fg:'손잡이를 손바닥 아래쪽에 두고 엄지로 감싸기',ey:'천장'},
+ cpress:{ft:'바닥이나 발판에 골반너비',kn:'약 90도',bd:'등과 엉덩이를 패드에 붙이고 날개뼈 모으기',ar:'손잡이가 가슴 중간 높이, 팔꿈치는 몸통과 약 45~60도',hd:'가로 손잡이면 손바닥이 아래, 세로면 마주 보게',fg:'엄지로 감싸고 손목 일자',ey:'정면'},
+ pecdeck:{ft:'바닥에 골반너비',kn:'약 90도',bd:'등을 패드에 붙이고 가슴을 내밀기',ar:'팔꿈치를 약 10~20도 굽힌 채 고정, 어깨보다 조금 낮게',hd:'손잡이를 가볍게 쥐거나 팔꿈치 패드면 손을 펴서 대기',fg:'꽉 쥐지 않기 (팔보다 가슴으로 모으기)',ey:'정면'},
+ ropepd:{ft:'골반너비 또는 한 발 앞으로',kn:'살짝 굽힘',bd:'상체를 약 10~15도 앞으로',ar:'팔꿈치를 옆구리에 고정, 아래에서 팔을 끝까지 펴기',hd:'로프 끝을 손바닥이 마주 보게, 아래에서 손을 바깥으로 벌리기',fg:'새끼손가락이 로프 매듭에 닿게 잡기',ey:'정면 약간 아래'},
+ ohext:{ft:'한 발 앞 한 발 뒤 (앞뒤 어깨너비)',kn:'앞무릎 살짝 굽힘',bd:'상체를 약 30도 앞으로, 갈비뼈를 내려 허리 꺾지 않기',ar:'팔꿈치는 머리 옆에서 앞쪽을 향해 고정, 펼 때만 아래팔이 움직이기',hd:'로프를 손바닥 마주 보게',fg:'손가락으로 감싸고 손목 일자',ey:'정면'},
+ hack:{ft:'발판 가운데, 어깨너비, 발끝 약 15~30도 바깥',kn:'발끝 방향으로 밀어내기 (안으로 모이지 않게)',bd:'등과 엉덩이를 패드에 붙이기',ar:'손잡이를 잡고 팔은 힘 빼기',hd:'어깨 옆 손잡이를 가볍게',fg:'쥐는 힘은 약하게',ey:'정면'},
+ lpress:{ft:'발판 가운데, 어깨너비, 발끝 약 15~30도 바깥',kn:'발끝 방향, 위에서 완전히 잠그지 않기',bd:'엉덩이·허리를 등받이에 붙이기 (내릴 때 엉덩이가 뜨면 거기까지만)',ar:'옆 손잡이를 잡고 몸 고정',hd:'옆 손잡이',fg:'가볍게 쥐기',ey:'정면'},
+ rdl:{ft:'골반너비, 발끝 정면이나 약간 바깥',kn:'약 15~20도 굽혀 고정',bd:'허리 일자, 엉덩이를 뒤로 밀며 숙이기, 바는 허벅지에 붙여 내리기',ar:'팔을 곧게 펴서 매달듯',hd:'어깨너비 오버그립 (무거우면 스트랩)',fg:'엄지로 감싸기',ey:'몸과 같은 각도로 1~2m 앞 바닥 (고개를 들지 않기)'},
+ legext:{ft:'발목 앞에 패드, 발끝은 위로 당기기',kn:'무릎 관절이 기구 회전축과 일직선',bd:'등을 등받이에 붙이기',ar:'옆 손잡이를 잡아 엉덩이가 뜨지 않게',hd:'옆 손잡이',fg:'가볍게 쥐기',ey:'정면'},
+ legcurl:{ft:'아킬레스건 바로 위에 패드, 발목은 90도 유지',kn:'무릎이 기구 회전축과 일직선',bd:'엉덩이가 들리지 않게 (누운 기구면 골반을 패드에 누르기)',ar:'손잡이를 잡아 몸 고정',hd:'손잡이',fg:'가볍게 쥐기',ey:'정면 또는 아래'},
+ calf:{ft:'발 앞쪽 1/3을 발판 끝에, 골반너비, 발끝 정면',kn:'곧게, 잠그지는 않기',bd:'곧게 서기',ar:'손잡이를 가볍게',hd:'손잡이',fg:'가볍게',ey:'정면'},
+ dbsp:{ft:'앉아서 발을 어깨너비로 바닥에',kn:'약 90도',bd:'등받이를 약 80~90도, 허리를 붙이고 갈비뼈 내리기',ar:'시작에 팔꿈치가 어깨보다 조금 아래, 몸통보다 약간 앞 (약 30도)',hd:'손바닥이 앞 또는 살짝 안쪽',fg:'손잡이를 손바닥 아래쪽에, 엄지로 감싸기',ey:'정면'},
+ latraise:{ft:'골반너비',kn:'살짝 풀기',bd:'상체를 약 10도 앞으로, 어깨 으쓱하지 않기',ar:'팔꿈치를 약 15~20도 굽힌 채 어깨 높이까지, 팔꿈치가 손보다 조금 위',hd:'손바닥이 바닥을 향하게',fg:'새끼손가락 쪽이 엄지보다 아주 살짝 높아도 괜찮지만 많이 돌리지 않기',ey:'정면'},
+ revpec:{ft:'바닥에 골반너비',kn:'약 90도',bd:'가슴을 패드에 붙이기',ar:'팔꿈치를 약간 굽혀 어깨 높이에서 뒤로 벌리기',hd:'세로 손잡이(손바닥 마주 보게) 또는 가로(손바닥 아래)',fg:'가볍게 쥐기 (손으로 당기지 않기)',ey:'정면'},
+ cablecr:{ft:'무릎 꿇기, 무릎은 골반너비',kn:'바닥에 (매트 위)',bd:'엉덩이는 고정하고 갈비뼈를 골반 쪽으로 말기',ar:'팔꿈치를 굽혀 손을 귀 옆에 고정',hd:'로프를 머리 옆에서 손바닥 마주 보게',fg:'가볍게 감싸기',ey:'아래 (말 때 배꼽을 보기)'},
+ revcr:{ft:'발을 모으거나 골반너비',kn:'약 90도로 굽힌 채 들기',bd:'허리를 바닥에 붙이고 골반을 말아 엉덩이만 살짝 들기',ar:'몸 옆 바닥에 팔을 펴서',hd:'손바닥을 바닥에',fg:'편하게 펴기',ey:'천장 (턱을 살짝 당기기)'},
+ plank:{ft:'골반너비, 발끝으로 받치기',kn:'곧게 펴기 (힘들면 무릎 대기)',bd:'머리~발뒤꿈치 일직선, 엉덩이 조이기',ar:'팔꿈치를 어깨 바로 아래, 아래팔은 앞으로 평행',hd:'주먹을 가볍게 쥐거나 손바닥을 바닥에',fg:'편하게',ey:'손 앞 바닥 (목 일자)'},
+ dbrow:{ft:'한 발은 바닥에 (벤치 옆), 반대 무릎은 벤치 위',kn:'바닥 쪽 무릎 살짝 굽힘',bd:'등이 바닥과 거의 평행, 허리 일자',ar:'팔꿈치를 엉덩이 쪽으로 끌어 몸통 옆까지',hd:'손바닥이 몸 쪽을 향하게 (중립)',fg:'손가락으로 걸고 엄지는 가볍게',ey:'바닥 (목 일자)'},
+ cablecurl:{ft:'골반너비',kn:'살짝 풀기',bd:'허리를 세우고 흔들지 않기',ar:'팔꿈치 옆구리에 고정',hd:'어깨너비 언더그립',fg:'엄지로 감싸기, 손목 일자',ey:'정면'},
+ dbcurl:{ft:'골반너비',kn:'살짝 풀기',bd:'허리를 세우기',ar:'팔꿈치 옆구리에 고정',hd:'손바닥이 마주 보다가 올리며 위로 돌리기',fg:'새끼손가락 쪽을 살짝 더 들어 올리는 느낌',ey:'정면'},
+ pushup:{ft:'골반너비, 발끝으로',kn:'곧게 (힘들면 무릎 대기)',bd:'머리~발뒤꿈치 일직선, 엉덩이 조이기',ar:'내릴 때 팔꿈치가 몸통과 약 45도 (화살표 모양)',hd:'어깨너비보다 조금 넓게, 손이 어깨 바로 아래~조금 바깥',fg:'손가락을 펴서 바닥을 움켜쥐듯, 가운데 손가락이 앞이나 살짝 바깥',ey:'손 조금 앞 바닥'},
+ cablefly:{ft:'한 발 앞 한 발 뒤 (앞뒤로 어깨너비)',kn:'앞무릎 살짝 굽힘',bd:'상체를 약 15도 앞으로, 가슴을 내밀기',ar:'팔꿈치를 약 15~20도 굽힌 채 고정해 큰 원을 그리기',hd:'손바닥이 마주 보게',fg:'가볍게 쥐기',ey:'정면'},
+ gobsq:{ft:'어깨너비, 발끝 약 15~30도 바깥',kn:'발끝 방향으로 (안으로 모이지 않게)',bd:'가슴을 세우고 허리 일자',ar:'팔꿈치를 몸 앞에서 아래로, 앉았을 때 팔꿈치가 무릎 안쪽',hd:'덤벨 한쪽 끝을 두 손바닥으로 받쳐 가슴 앞에',fg:'손가락을 깍지처럼 감싸 받치기',ey:'정면'},
+ lunge:{ft:'앞뒤로 약 한 걸음 반, 좌우는 골반너비 (외줄 위 아님)',kn:'앞무릎은 발끝 방향, 뒷무릎은 바닥 가까이',bd:'상체를 세우거나 아주 살짝 앞으로',ar:'몸 옆에 곧게 늘어뜨리기',hd:'덤벨을 손바닥이 몸 쪽으로',fg:'엄지로 감싸기',ey:'정면'},
+ dbrdl:{ft:'골반너비',kn:'약 15~20도 굽혀 고정',bd:'허리 일자, 엉덩이를 뒤로',ar:'팔을 곧게, 덤벨은 허벅지 앞에 붙여 내리기',hd:'손바닥이 몸 쪽',fg:'엄지로 감싸기',ey:'1~2m 앞 바닥'},
+ mshp:{ft:'바닥에 어깨너비',kn:'약 90도',bd:'등을 붙이고 갈비뼈 내리기',ar:'손잡이가 어깨 높이에서 시작, 팔꿈치는 몸통보다 조금 앞',hd:'가로 손잡이면 손바닥 앞, 세로면 마주 보게',fg:'엄지로 감싸기',ey:'정면'},
+ cablelat:{ft:'기구 옆에 골반너비',kn:'살짝 풀기',bd:'기구 반대쪽 손으로 기둥을 잡고 상체 곧게',ar:'팔꿈치 약 15도 굽혀 어깨 높이까지',hd:'손잡이를 손바닥이 아래로',fg:'가볍게 걸기',ey:'정면'},
+ dbrear:{ft:'골반너비',kn:'약 20도 굽힘',bd:'엉덩이를 뒤로 빼고 상체를 약 45~60도 숙이기, 허리 일자',ar:'팔꿈치를 약간 굽혀 옆으로 어깨 높이까지',hd:'손바닥이 마주 보게 또는 뒤쪽',fg:'가볍게 쥐기',ey:'아래 바닥'},
+ hlr:{ft:'두 발을 모으기',kn:'처음엔 90도로 굽혀 들기, 익숙해지면 펴기',bd:'몸이 흔들리지 않게, 골반을 말아 올리기',ar:'곧게 매달리기 (어깨를 귀에서 멀리)',hd:'어깨너비 오버그립',fg:'엄지로 감싸기',ey:'정면'},
+ wallpu:{ft:'벽(책상)에서 한 걸음 반, 골반너비',kn:'곧게',bd:'머리~발뒤꿈치 일직선',ar:'팔꿈치가 몸통과 약 45도',hd:'어깨 높이, 어깨너비보다 조금 넓게',fg:'손가락을 펴서 벽을 짚기',ey:'벽 (목 일자)'},
+ bwsq:{ft:'어깨너비, 발끝 약 15~30도 바깥',kn:'발끝 방향으로',bd:'가슴을 세우고 허리 일자',ar:'팔을 앞으로 뻗어 균형',hd:'손바닥이 아래 또는 마주 보게',fg:'편하게 펴기',ey:'정면'},
+ gbridge:{ft:'골반너비, 뒤꿈치가 엉덩이에서 한 뼘',kn:'약 90도 (맨 위에서)',bd:'갈비뼈를 내리고 허리가 아닌 엉덩이로 들기',ar:'몸 옆 바닥에 펴기',hd:'손바닥을 바닥에',fg:'편하게 펴기',ey:'천장'},
+ superman:{ft:'골반너비, 발등을 바닥에',kn:'곧게',bd:'배를 바닥에 붙인 채 가슴과 다리를 살짝만',ar:'앞으로 Y자로 뻗기 (어려우면 팔꿈치 굽혀 W)',hd:'엄지가 위를 향하게',fg:'펴기',ey:'바닥 (고개를 들지 않기)'},
+ birddog:{ft:'네발 기기: 무릎은 골반 아래, 발등을 바닥에',kn:'바닥 쪽 무릎 90도',bd:'등 위에 물컵이 있다고 생각하고 흔들지 않기',ar:'손은 어깨 바로 아래, 드는 팔은 귀 옆까지 일직선',hd:'바닥 손은 손바닥 전체로',fg:'펴서 바닥을 누르기 / 드는 손은 엄지가 위',ey:'바닥 (목 일자)'},
+ deadbug:{ft:'시작 때 무릎 90도로 들기',kn:'90도, 뻗을 때 펴기',bd:'허리를 바닥에 계속 붙이기',ar:'팔을 천장으로 곧게, 반대쪽 팔과 다리를 같이 내리기',hd:'손바닥이 마주 보게',fg:'편하게 펴기',ey:'천장 (턱 살짝 당기기)'},
+ dbfloor:{ft:'무릎을 세우고 발은 골반너비',kn:'약 90도',bd:'날개뼈를 모으고 등 전체를 바닥에',ar:'위팔이 바닥에 닿을 때까지, 팔꿈치는 몸통과 약 45도',hd:'손바닥이 발 쪽 또는 살짝 안쪽',fg:'엄지로 감싸기',ey:'천장'},
+ stepup:{ft:'올라가는 발 전체를 상자 위에, 좌우 골반너비',kn:'올라가는 무릎이 발끝 방향',bd:'상체를 아주 살짝 앞으로',ar:'몸 옆에 (균형이 불안하면 벽 짚기)',hd:'편하게',fg:'편하게',ey:'정면'},
+ bandrow:{ft:'앉아서 다리를 펴거나 서서 골반너비',kn:'살짝 굽힘',bd:'허리를 세우기',ar:'팔꿈치를 몸통 옆으로 뒤로',hd:'손바닥이 마주 보게',fg:'밴드를 손바닥에 한 번 감아 잡기',ey:'정면'},
+ dbkick:{ft:'골반너비 (또는 벤치에 한 손·한 무릎)',kn:'살짝 굽힘',bd:'상체 약 45도 이상 숙이고 허리 일자',ar:'위팔을 몸통과 평행하게 고정하고 아래팔만 뒤로 펴기',hd:'손바닥이 몸 쪽',fg:'가볍게 쥐기',ey:'아래 바닥'},
+ wallsit:{ft:'벽에서 발 하나 반 앞, 골반너비',kn:'약 90도, 발목 바로 위',bd:'등 전체를 벽에',ar:'팔을 가슴 앞이나 허벅지 위에 (허벅지를 누르지 않기)',hd:'편하게',fg:'편하게',ey:'정면'},
+ bwcalf:{ft:'계단 끝에 발 앞쪽, 골반너비, 발끝 정면',kn:'곧게',bd:'곧게 서기',ar:'벽이나 난간을 가볍게',hd:'손끝으로 벽을 짚기',fg:'편하게',ey:'정면'}};
+/* 스트레칭·준비 운동 자세 체크 */
+const MOVEP={
+ w_cat:{kn:'무릎은 골반 바로 아래, 골반너비',ar:'팔을 곧게, 손은 어깨 바로 아래',hd:'손바닥 전체로 바닥 누르기',fg:'쫙 펴서 가운데 손가락이 정면',ey:'말 때는 배꼽, 펼 때는 앞쪽 바닥'},
+ s_child:{kn:'무릎은 골반너비보다 조금 넓게 (엄지발가락끼리 닿게)',bd:'엉덩이를 발뒤꿈치 쪽으로',ar:'앞으로 길게, 귀 옆에',hd:'손바닥을 바닥에',fg:'펴서 앞으로 기어가듯',ey:'이마를 바닥이나 베개에'},
+ w_glute:{ft:'골반너비, 뒤꿈치는 엉덩이에서 한 뼘',kn:'맨 위에서 약 90도',ar:'몸 옆 바닥',hd:'손바닥을 바닥에',ey:'천장'},
+ s_glute:{ft:'아래 발은 바닥에, 위 발목은 반대 무릎 위에 (발끝을 당겨 두기)',kn:'위 무릎은 바깥으로 열기',ar:'두 손으로 아래 다리 허벅지 뒤를 감싸기',hd:'깍지',ey:'천장, 머리는 바닥에'},
+ s_hipflex:{ft:'앞발은 무릎 바로 아래, 뒷발등은 바닥에',kn:'앞무릎 약 90도, 뒷무릎은 수건 위',bd:'상체를 세우고 엉덩이를 조여 골반을 앞으로',ar:'손은 앞 허벅지 위나 허리에',hd:'편하게',ey:'정면'},
+ s_chest:{ft:'양반다리로 앉기',bd:'허리를 세우고 가슴을 내밀기',ar:'팔을 옆으로 어깨 높이보다 조금 낮게, 살짝 뒤로',hd:'손바닥이 앞을 향하게',fg:'쫙 펴기',ey:'정면 약간 위'},
+ s_lat:{ft:'양반다리로 앉기 (엉덩이 양쪽을 바닥에)',bd:'옆으로만 기울이기',ar:'머리 위로 곧게',hd:'깍지 끼고 손바닥이 천장을 향하게 뒤집기',ey:'정면'},
+ s_shoulder:{ft:'양반다리로 앉기',bd:'허리 세우기, 몸통을 돌리지 않기',ar:'늘리는 팔은 가슴 앞을 가로질러 곧게, 반대 팔은 팔꿈치 위쪽을 감싸기',hd:'늘리는 손은 힘 빼기',ey:'정면'},
+ s_tri:{ft:'양반다리로 앉기',bd:'허리 세우고 갈비뼈 내리기',ar:'늘리는 팔꿈치가 천장을 향하게, 손은 등 뒤 날개뼈 사이로',hd:'반대 손으로 팔꿈치를 잡기',ey:'정면 (머리를 숙이지 않기)'},
+ m_angel:{ft:'무릎을 세우고 발은 골반너비',bd:'허리를 바닥에 붙이고 갈비뼈 내리기',ar:'W: 팔꿈치 약 90도, 바닥에 붙인 채 / Y: 머리 위로 비스듬히',hd:'손등을 바닥에',fg:'펴기',ey:'천장'},
+ m_thread:{kn:'네발 기기, 무릎은 골반 아래',ar:'받치는 팔은 어깨 아래 곧게, 넣는 팔은 손등을 바닥에 대고 반대편으로 미끄러뜨리기',hd:'받치는 손은 손바닥 전체',ey:'넣는 손을 따라 고개를 돌리기'},
+ m_knee:{ft:'뻗은 다리는 발끝을 천장으로',kn:'당기는 무릎을 가슴 쪽으로',bd:'허리와 머리를 바닥에',ar:'두 손으로 정강이나 무릎 아래를 감싸기',hd:'깍지',ey:'천장'},
+ m_seatham:{ft:'뻗은 다리 발끝을 몸 쪽으로 당기기, 반대 발바닥은 뻗은 다리 허벅지 안쪽에',kn:'뻗은 무릎은 살짝 굽혀도 괜찮아요',bd:'허리를 편 채 배꼽을 허벅지 쪽으로',ar:'뻗은 다리 쪽으로 길게',hd:'정강이나 발목, 닿으면 발끝',ey:'발끝 쪽'},
+ m_butterfly:{ft:'발바닥끼리 붙이고 뒤꿈치를 몸 쪽으로 (편한 만큼)',kn:'바깥으로 열어 바닥 쪽으로 (누르지 않기)',bd:'허리를 세우고 앞으로 살짝 숙이기',ar:'팔꿈치를 무릎 안쪽에 가볍게',hd:'두 손으로 발을 감싸기',ey:'정면 아래'},
+ m_cobra:{ft:'발등을 바닥에, 골반너비',bd:'골반은 바닥에 붙인 채 가슴만 들기',ar:'팔꿈치를 몸 옆에 붙여 아래팔로 받치기 (익숙하면 손바닥)',hd:'손바닥을 바닥에',fg:'펴서 앞으로',ey:'정면 바닥 (고개를 젖히지 않기)'}};
+function poseHTML(P,title){if(!P)return'';const rows=POSEK.filter(([k])=>P[k]);if(!rows.length)return'';
+ return `<div class="pose"><b>${esc(title||'자세 체크')}</b><dl>${rows.map(([k,l])=>`<dt>${l}</dt><dd>${esc(P[k])}</dd>`).join('')}</dl></div>`}
 
 /* ================= 상태 ================= */
 const S={profile:null,gear:{},routine:null,coach:{log:[]},custom:{},sessions:{},active:null,dirty:{},ai:true,cond:3,sleep:null,sore:null,lightPick:false,lastBackup:0};
@@ -814,6 +893,7 @@ function renderToday(){const v=$('#v-today');const s=curSession();const split=s?
  <button class="btn pri big" id="asmGo">맞춤 상담 다시 하기</button><button class="btn" id="flexday" style="width:100%;margin-top:8px">🧘 가벼운 유연성 루틴 (증상이 없을 때만)</button>${s?'<button class="btn red" id="finish" style="width:100%;margin-top:8px">진행 중이던 운동 끝내기 (지금까지 기록만 저장)</button>':''}</div>`;return}
  const restDay=!plan[now.getDay()]&&!s;const lastToday=!s&&ds0.length&&ds0[ds0.length-1].date===today()?ds0[ds0.length-1]:null;const U0=U();
  v.innerHTML=`<p class="muted" style="margin:4px 0 0">${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일 · ${s?'운동 중':lastToday?'오늘 운동 완료':restDay?'오늘은 쉬는 날이지만 해도 괜찮아요':'오늘은 운동하는 날'}</p>
+ ${!s||!(s.sets||[]).length?warmCardHTML(split,lastToday):''}
  ${heroHTML()}${progHTML()}${tipHTML()}
  <div class="week" aria-label="이번 주">${week}</div>
  ${warn.length===1?`<div class="warnbox">${esc(warn[0])}</div>`:warn.length?`<details class="warnbox warnd"><summary><b>주의할 점 ${warn.length}가지</b> · ${esc(warn[0].split('.')[0])}…</summary><ul>${warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}
@@ -831,9 +911,18 @@ function renderToday(){const v=$('#v-today');const s=curSession();const split=s?
  <div class="recq"><span>어젯밤 잠</span><div class="seg c4" role="group" aria-label="수면 시간">${[[5,'≤5시간'],[6,'6시간'],[7,'7시간'],[8,'8시간+']].map(([v,l])=>`<button class="chip" data-sleep="${v}" aria-pressed="${(s||S).sleep===v}">${l}</button>`).join('')}</div></div>
  <div class="recq"><span>근육통</span><div class="seg c3" role="group" aria-label="근육통">${[[0,'없음'],[1,'조금'],[2,'심함']].map(([v,l])=>`<button class="chip" data-sore="${v}" aria-pressed="${(s||S).sore===v}">${l}</button>`).join('')}</div></div>
  ${deloadOn()?`<div class="card" style="margin-top:10px"><b>디로드 주간</b> (~${esc(p.deload.until.slice(5))}) · 무게 -10%, 세트를 약 40% 줄여 회복하는 주예요. <button class="btn sm" data-deload="off">끝내기</button></div>`:lowDay(s)?`<p class="muted">${lowWhy(s).join(', ')}. 추천을 자동으로 바꾸지는 않아요. 원하면 가볍게 하기를 누르세요.</p><button class="btn" data-light="1" aria-pressed="${s?!!s.light:!!S.lightPick}">${(s?s.light:S.lightPick)?'가볍게 하기 켜짐 (-10%)':'가볍게 하기 (-10%)'}</button>`:''}</div>
- <div class="sec">${s?`<button class="btn big red" id="finish">운동 끝내기</button><p class="muted">${window.isSecureContext&&navigator.wakeLock?'운동 중에는 화면이 꺼지지 않게 해 두었어요.':'화면이 꺼지지 않게 하려면 휴대폰의 화면 자동 꺼짐 시간을 늘려 두세요.'}</p>`:`${restDay&&!lastToday?'<button class="btn" id="flexday" style="width:100%;margin-bottom:8px">🧘 쉬는 날 유연성 루틴 (8~10분)</button>':''}${lastToday?'':`<button class="btn" id="warmup" style="width:100%;margin-bottom:8px">${(S.coach.fun||{}).lastWarm===today()?'✓ 준비 운동 완료 · 다시 하기':'🤸 준비 운동 3분 (따라하기)'}</button>`}<button class="btn big pri" id="startbtn">DAY ${split} 운동 시작</button>${openElsewhere()?`<p><button class="btn pri" id="resume">다른 기기에서 시작한 D${openElsewhere().split} 운동 이어서 하기</button></p>`:''}${lastToday?`<p><button class="btn pri" id="stretchbtn">🧎 마무리 스트레칭 3분</button></p><p><button class="btn" id="reopen">방금 끝낸 D${lastToday.split} 기록 이어서 하기</button></p>`:''}`}</div>
+ <div class="sec">${s?`<button class="btn big red" id="finish">운동 끝내기</button><p class="muted">${window.isSecureContext&&navigator.wakeLock?'운동 중에는 화면이 꺼지지 않게 해 두었어요.':'화면이 꺼지지 않게 하려면 휴대폰의 화면 자동 꺼짐 시간을 늘려 두세요.'}</p>`:`${restDay&&!lastToday?'<button class="btn" id="flexday" style="width:100%;margin-bottom:8px">🧘 쉬는 날 유연성 루틴 (8~10분)</button>':''}<button class="btn big pri" id="startbtn">DAY ${split} 운동 시작</button>${openElsewhere()?`<p><button class="btn pri" id="resume">다른 기기에서 시작한 D${openElsewhere().split} 운동 이어서 하기</button></p>`:''}${lastToday?`<p><button class="btn pri" id="stretchbtn">🧎 마무리 스트레칭 3분</button></p><p><button class="btn" id="reopen">방금 끝낸 D${lastToday.split} 기록 이어서 하기</button></p>`:''}`}</div>
  ${challengeHTML()}${recoveryHTML()}
  ${aiReady()?`<div class="ai sec"><h3>AI 코치 한마디</h3><p class="muted">오늘 분할, 지난 기록 요약, 컨디션만 보내요.${aiLeftNote()}</p><button class="btn" id="aiTip">한마디 받기</button><div class="out" id="aiTipOut"></div></div>`:''}`}
+
+
+/* 홈 맨 위: 준비 스트레칭 (러닝 → 매트) */
+function warmCardHTML(split,lastToday){if(lastToday)return'';const L=moveList('warm',split),sec=L.reduce((a,x)=>a+x[1],0);const done=(S.coach.fun||{}).lastWarm===today();
+ if(done)return `<div class="card sec warmc done"><b>✓ 준비 스트레칭 완료</b> <button class="btn sm" id="warmup">다시 하기</button></div>`;
+ const names=[...new Set(L.map(x=>MOVE[x[0]].n.replace(/ \(.*\)$/,'')))];
+ return `<div class="card sec warmc"><div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="tag">먼저</span> 준비 스트레칭</h2><span class="muted">매트 약 ${Math.max(1,Math.round(sec/60))}분</span></div>
+ <p class="muted" style="margin:6px 0">러닝 5~10분으로 몸을 데운 뒤, 매트에서 앉거나 누워서 해요.</p><p style="margin:0 0 10px">${names.map(n=>esc(n)).join(' · ')}</p>
+ <button class="btn pri" id="warmup" style="width:100%">🧘 준비 스트레칭 시작 (따라하기)</button></div>`}
 
 /* ================= 운동 상세 ================= */
 let cur=null,pend={};
@@ -884,7 +973,7 @@ function renderSheet(){if(!cur)return;const e=EXM[cur.id];if(!e){closeSheet();re
  <p class="muted">여유 횟수(RIR): 세트를 끝냈을 때 더 할 수 있었던 횟수. 대부분 1~3회 남기고, 마지막 세트만 0~1회까지 괜찮아요.</p>
  ${feelHTML(e,done.length,r.sets)}
  <div class="row"><button class="btn sm" id="addset">세트 추가</button>${typeof visCfg=='function'&&visCfg(e.id)?`<button class="btn sm" data-cam="${esc(e.id)}">📷 카메라로 횟수 세기</button>`:''}${rows>r.sets&&rows>done.length?'<button class="btn sm" id="delset">빈 세트 빼기</button>':''}</div>
- <details class="how" open><summary>하는 법${enNote?' (영어 원문)':''}</summary>${e.steps.length?`<ol class="steps">${e.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="muted">설명이 없어요.</p>'}${e.br?`<p><b>호흡</b> · ${esc(e.br)}</p>`:''}${enNote&&aiReady()?'<button class="btn sm" id="aiTr">AI로 한국어 설명 만들기</button><div class="out" id="aiTrOut"></div>':''}</details>
+ <details class="how" open><summary>하는 법${enNote?' (영어 원문)':''}</summary>${e.steps.length?`<ol class="steps">${e.steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="muted">설명이 없어요.</p>'}${poseHTML(POSE[e.id])}${e.br?`<p><b>호흡</b> · ${esc(e.br)}</p>`:''}${enNote&&aiReady()?'<button class="btn sm" id="aiTr">AI로 한국어 설명 만들기</button><div class="out" id="aiTrOut"></div>':''}</details>
  ${e.mis.length?`<details class="how"><summary>흔한 실수</summary><ul class="mis">${e.mis.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.set?`<p><b>기구 팁</b> · ${esc(e.set)}</p>`:''}</details>`:''}
  ${r.body?`<details class="how"><summary>난이도 단계</summary><ol>${e.vars.map((x,i)=>`<li>${i===r.lvl?'<b>'+esc(x)+' (지금)</b>':esc(x)}</li>`).join('')}</ol><p class="muted">모든 세트에서 목표를 채우면 ${e.mode==='time'?'10초':'5회'}씩 늘리고, ${e.cap}${r.unit}에 닿으면 다음 단계로 넘어가요.</p></details>`:''}
  ${gearF}
@@ -1192,24 +1281,56 @@ function segCol(e){const m={};if(!e)return m;(e.s||[]).forEach(k=>{if(SEG[k])m[S
 const ln=(a,b,w,c,o)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o?` opacity="${o}"`:''}/>`;
 const dot=(p,r,c,o)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}"${o?` opacity="${o}"`:''}/>`;
 const mid=(a,b,k=.5)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
-const BODYC='var(--ink)';
-function drawFig(J,col){const c=k=>col[k]||BODYC;let s='';
- if(J.v==='s'){const o=[3,-2],sh=p=>[p[0]+o[0],p[1]+o[1]];
-  s+=ln(sh(J.hip),sh(J.kn2),11,c('th'),.3)+ln(sh(J.kn2),sh(J.an2),9,c('sn'),.3)+ln(sh(J.an2),sh(J.to2),5,BODYC,.3);
-  s+=ln(sh(J.sh),sh(J.el2),8,c('ua'),.3)+ln(sh(J.el2),sh(J.ha2),7,c('fa'),.3);
-  const m=mid(J.hip,J.sh);s+=ln(J.hip,m,17,c('tl'))+ln(m,J.sh,19,c('tu'))+ln(J.sh,mid(J.sh,J.hd,.45),7,BODYC)+dot(J.hd,9.5,BODYC)+dot([J.hd[0]+J.f[0]*5,J.hd[1]+J.f[1]*5],1.8,'var(--bg)');
-  if(col.gl)s+=dot(J.hip,8,col.gl);
-  s+=ln(J.hip,J.kn,12,c('th'))+ln(J.kn,J.an,10,c('sn'))+ln(J.an,J.to,5,BODYC);
-  if(col.sh)s+=dot(J.sh,8,col.sh);
-  s+=ln(J.sh,J.el,9,c('ua'))+ln(J.el,J.ha,8,c('fa'))+dot(J.ha,4.5,BODYC)}
- else{const tc=k=>col[k]||BODYC;
-  s+=ln(J.hipR,J.kn,12,c('th'))+ln(J.kn,J.an,10,c('sn'))+ln(J.hipL,J.kn2,12,c('th'))+ln(J.kn2,J.an2,10,c('sn'))+ln(J.an,[J.an[0]+6,J.an[1]+2],6,BODYC)+ln(J.an2,[J.an2[0]-6,J.an2[1]+2],6,BODYC);
-  const my=(J.hy+J.shy)/2;s+=`<path d="M${J.R[0]+3} ${J.shy-2}L${J.L[0]-3} ${J.shy-2}L${J.C-13} ${my}L${J.C+13} ${my}Z" fill="${tc('tu')}" stroke="${tc('tu')}" stroke-width="4" stroke-linejoin="round"/><path d="M${J.C-13} ${my}L${J.C+13} ${my}L${J.C+12} ${J.hy+3}L${J.C-12} ${J.hy+3}Z" fill="${tc('tl')}" stroke="${tc('tl')}" stroke-width="4" stroke-linejoin="round"/>`;
-  if(col.gl)s+=dot([J.C-7,J.hy],5,col.gl)+dot([J.C+7,J.hy],5,col.gl);
-  s+=ln([J.C,J.shy],[J.C,J.shy-8],8,BODYC)+dot(J.hd,10,BODYC);
-  if(col.sh)s+=dot(J.R,7,col.sh)+dot(J.L,7,col.sh);
-  s+=ln(J.R,J.el,9,c('ua'))+ln(J.el,J.ha,8,c('fa'))+ln(J.L,J.el2,9,c('ua'))+ln(J.el2,J.ha2,8,c('fa'))+dot(J.ha,4.5,BODYC)+dot(J.ha2,4.5,BODYC)}
+/* 사람 모형: 굵기가 변하는 팔다리, 몸통 곡선, 머리·머리카락·손·발.
+   좌우 구분 색: 오른쪽 팔다리 파랑, 왼쪽 팔다리 주황 (옆모습은 오른쪽이 앞, 정면 모습은 화면 왼쪽이 그 사람의 오른쪽).
+   힘쓰는 근육은 팔다리 안쪽을 빨갛게 칠해 좌우 색이 테두리로 남는다 */
+const FIGC={R:['#3b82f6','#1e40af'],L:['#f59e0b','#a75a07'],B:['#dfe3e8','#4b5563'],HAIR:'#2b2f36',EYE:'#1f2937'};
+const f1=n=>n.toFixed(1);
+function cap(a,b,r1,r2,fill,st,sw=1.3){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.01,nx=-dy/L,ny=dx/L;
+ const p=(c,r,s)=>`${f1(c[0]+nx*r*s)} ${f1(c[1]+ny*r*s)}`;
+ return `<path d="M${p(a,r1,1)}L${p(b,r2,1)}A${r2} ${r2} 0 0 0 ${p(b,r2,-1)}L${p(a,r1,-1)}A${r1} ${r1} 0 0 0 ${p(a,r1,1)}Z" fill="${fill}"${st?` stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"`:''}/>`}
+/* 닫힌 부드러운 곡선 (Catmull-Rom → 베지어) */
+function smooth(P){const n=P.length;let d=`M${f1(P[0][0])} ${f1(P[0][1])}`;for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+  d+=`C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])} ${f1(p2[1])}`}return d+'Z'}
+const ell=(c,rx,ry,deg,fill,st)=>`<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${rx}" ry="${ry}" transform="rotate(${f1(deg)} ${f1(c[0])} ${f1(c[1])})" fill="${fill}"${st?` stroke="${st}" stroke-width="1.3"`:''}/>`;
+const angOf=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+/* 팔 한쪽: 위팔·아래팔·손 (+힘쓰는 근육) */
+function armFig(sh,el,ha,C,col){const [fc,sc]=C;let s=cap(sh,el,5.6,4.6,fc,sc)+cap(el,ha,4.6,3.4,fc,sc);
+ if(col.ua)s+=cap(sh,el,3.4,2.6,col.ua);if(col.fa)s+=cap(el,ha,2.8,1.9,col.fa);
+ const d=[ha[0]-el[0],ha[1]-el[1]],L=Math.hypot(...d)||1,hc=[ha[0]+d[0]/L*4,ha[1]+d[1]/L*4];
+ return s+ell(hc,5.6,3.7,angOf(el,ha),fc,sc)}
+function legFig(hip,kn,an,to,C,col,r0=8.4){const [fc,sc]=C;let s=cap(hip,kn,r0,6.2,fc,sc)+cap(kn,an,6,4.2,fc,sc);
+ if(col.th)s+=cap(hip,kn,r0*.6,3.7,col.th);if(col.sn)s+=cap(kn,an,3.8,2.4,col.sn);
+ return s+cap(an,to,4.2,2.6,fc,sc)}
+function drawFig(J,col){let s='';const B=FIGC.B;
+ if(J.v==='s'){const u=J.u,f=J.f,P=(k,w)=>[J.hip[0]+u[0]*k+f[0]*w,J.hip[1]+u[1]*k+f[1]*w];
+  /* 먼 쪽(왼쪽) 다리·팔 */
+  const o=p=>[p[0]+3.5,p[1]-3.5];/* 먼 쪽은 살짝 뒤로 비껴 그려 겹쳐도 보이게 */
+  s+=legFig(o(J.hip),o(J.kn2),o(J.an2),o(J.to2),FIGC.L,{th:col.th,sn:col.sn})+armFig(o(J.sh),o(J.el2),o(J.ha2),FIGC.L,{ua:col.ua,fa:col.fa});
+  /* 몸통: 엉덩이 → 허리 → 등 → 어깨 / 앞: 가슴 → 배 */
+  const T=AL.T/46,tor=[[-4,-7],[5,-11],[17,-8],[31,-10],[43,-8],[48,-4],[48,3],[43,8],[35,11],[25,7],[14,8.5],[3,9.5],[-5,5]].map(([k,w])=>P(k*T,w));
+  s+=`<path d="${smooth(tor)}" fill="${B[0]}" stroke="${B[1]}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if(col.tu)s+=cap(P(29*T,1),P(42*T,1),7,6,col.tu);if(col.tl)s+=cap(P(5*T,1),P(24*T,1),6.5,6,col.tl);if(col.gl)s+=ell(P(4*T,-5),7,6.5,angOf(J.hip,J.sh),col.gl);
+  /* 목 · 머리 (머리카락 → 얼굴 → 눈·코) */
+  const hd=J.hd,ha=angOf(J.sh,J.hd)+90;s+=cap(P(46*T,0),[hd[0]-u[0]*6,hd[1]-u[1]*6],4.2,3.8,B[0],B[1]);
+  s+=ell([hd[0]+u[0]*1.6-f[0]*1.8,hd[1]+u[1]*1.6-f[1]*1.8],9.8,10.2,ha,FIGC.HAIR)+ell([hd[0]+f[0]*.6,hd[1]+f[1]*.6],9,10.4,ha,B[0],B[1]);
+  s+=ell([hd[0]+f[0]*9-u[0]*.5,hd[1]+f[1]*9-u[1]*.5],2.4,2,ha,B[0])+dot([hd[0]+f[0]*5.6+u[0]*2,hd[1]+f[1]*5.6+u[1]*2],1.4,FIGC.EYE);
+  if(col.sh)s+=dot(J.sh,5.5,col.sh);
+  /* 가까운 쪽(오른쪽) 다리·팔 */
+  s+=legFig(J.hip,J.kn,J.an,J.to,FIGC.R,{th:col.th,sn:col.sn})+armFig(J.sh,J.el,J.ha,FIGC.R,{ua:col.ua,fa:col.fa})}
+ else{const C=J.C,y=J.shy,h=J.hy,my=(y+h)/2;
+  /* 정면: 화면 오른쪽(R·el·kn)이 그 사람의 왼쪽 → 주황 */
+  const ft=(an,sg)=>[an[0]+sg*7,an[1]+2];
+  s+=legFig(J.hipR,J.kn,J.an,ft(J.an,1),FIGC.L,{th:col.th,sn:col.sn},7.6)+legFig(J.hipL,J.kn2,J.an2,ft(J.an2,-1),FIGC.R,{th:col.th,sn:col.sn},7.6);
+  const tor=[[C-6,y-3],[C-17,y-1],[C-21,y+5],[C-17,y+15],[C-12,my+4],[C-14,h-2],[C-13,h+6],[C,h+8],[C+13,h+6],[C+14,h-2],[C+12,my+4],[C+17,y+15],[C+21,y+5],[C+17,y-1],[C+6,y-3]];
+  s+=`<path d="${smooth(tor)}" fill="${FIGC.B[0]}" stroke="${FIGC.B[1]}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if(col.tu)s+=ell([C,y+11],14,8,0,col.tu);if(col.tl)s+=ell([C,my+7],8.5,9.5,0,col.tl);if(col.gl)s+=dot([C-7,h+1],5,col.gl)+dot([C+7,h+1],5,col.gl);
+  if(col.sh)s+=dot(J.R,5.5,col.sh)+dot(J.L,5.5,col.sh);
+  const hd=J.hd;s+=cap([C,y-1],[C,hd[1]+6],4.4,3.8,B[0],B[1]);
+  s+=ell([hd[0],hd[1]-2.2],9.8,9,0,FIGC.HAIR)+ell([hd[0],hd[1]+.8],8.8,10.4,0,B[0],B[1])+dot([hd[0]-3.4,hd[1]+1],1.3,FIGC.EYE)+dot([hd[0]+3.4,hd[1]+1],1.3,FIGC.EYE);
+  s+=armFig(J.R,J.el,J.ha,FIGC.L,{ua:col.ua,fa:col.fa})+armFig(J.L,J.el2,J.ha2,FIGC.R,{ua:col.ua,fa:col.fa})}
  return s}
+const FIGLEG='<div class="figleg" aria-hidden="true"><span><i style="background:#3b82f6"></i>오른쪽 팔·다리</span><span><i style="background:#f59e0b"></i>왼쪽 팔·다리</span><span><i style="background:var(--red)"></i>힘쓰는 곳</span></div>';
 /* 소품 */
 const PC='var(--sub)';
 const X={
@@ -1315,6 +1436,16 @@ Object.assign(MOVE,{
  s_hipflex:{n:'고관절 앞 스트레칭 (하프 닐링)',hold:1,kf:[{hip:[104,126],t:-4,hr:[10,40],f:[140,164],kp:'fwd',f2:[58,164],kp2:'down'},{hip:[108,128],t:-8,hr:[10,40],f:[140,164],kp:'fwd',f2:[58,164],kp2:'down'}],c:'엉덩이를 조이고 골반을 앞으로',e:'허리를 꺾지 말고 숨을 길게',w:['',''],p:['quads'],s:['abs'],bk:()=>X.pad([40,166],[190,166],5)},
  s_child:{n:'차일드 포즈 (등·허리)',hold:1,kf:[{hip:[74,140],t:100,h:[170,162],ep:'up',f:[54,163],kp:'fwd'},{hip:[72,139],t:103,h:[172,163],ep:'up',f:[54,163],kp:'fwd'}],c:'엉덩이를 뒤로, 팔은 앞으로 길게',e:'등 쪽으로 숨을 깊게',w:['',''],p:['lats','lowerback'],s:['glutes'],bk:()=>X.pad([30,166],[196,166],5)},
  s_glute:{n:'엉덩이 스트레칭 (누워서 4자)',hold:1,kf:[{hip:[124,158],t:-90,h:[142,132],ep:'up',f:[150,126],kp:'up',f2:[154,164],kp2:'up'},{hip:[124,158],t:-90,h:[140,130],ep:'up',f:[148,124],kp:'up',f2:[150,162],kp2:'up'}],c:'아래 다리를 가슴 쪽으로 당기기',e:'엉덩이 바깥이 늘어나는 만큼',w:['',''],p:['glutes'],s:['hams'],bk:()=>X.pad([40,166],[190,166],5)}});
+/* 매트 위 준비 스트레칭 (러닝으로 몸을 데운 뒤): 눕거나 앉거나 네발로 */
+const SIT={hy:150,fw:5,fy:164,ls:.86};
+for(const k of ['s_chest','s_lat','s_shoulder','s_tri'])MOVE[k].kf=MOVE[k].kf.map(x=>({...x,...SIT}));
+Object.assign(MOVE,{
+ m_angel:{n:'누워서 팔 W→Y (바닥 엔젤)',kf:[{hip:[124,158],t:-90,h:[64,150],ep:'down',f:[152,164],kp:'up'},{hip:[124,158],t:-90,h:[36,154],ep:'down',f:[152,164],kp:'up'}],c:'팔을 머리 위로 Y자로 미끄러뜨리기',e:'팔꿈치를 W자로 내리며 날개뼈 모으기',w:['',''],p:['traps','reardelt'],s:['midback'],bk:()=>X.pad([30,166],[196,166],5)},
+ m_thread:{n:'실 꿰기 (네발 등 돌리기)',kf:[{hip:[84,118],t:96,h:[130,164],ep:'down',h2:[130,164],f:[50,162],kp:'down'},{hip:[84,123],t:104,h:[100,165],ep:'down',h2:[130,164],f:[50,162],kp:'down'}],c:'한 팔을 반대쪽 겨드랑이 아래로 밀어 넣기',e:'천천히 돌아와 가슴 열기',w:['',''],p:['midback','reardelt'],s:['lats'],bk:()=>X.pad([30,166],[196,166],5)},
+ m_knee:{n:'누워서 무릎 가슴으로 당기기',hold:1,kf:[{hip:[124,158],t:-90,h:[110,124],ep:'up',f:[128,128],kp:q=>-q[0],f2:[194,163],kp2:'up'},{hip:[124,158],t:-90,h:[108,122],ep:'up',f:[126,126],kp:q=>-q[0],f2:[194,163],kp2:'up'}],c:'한쪽 무릎을 두 손으로 가슴 쪽으로',e:'허리와 머리는 바닥에 붙인 채',w:['',''],p:['glutes','lowerback'],s:['hams'],bk:()=>X.pad([30,166],[200,166],5)},
+ m_seatham:{n:'앉아서 햄스트링 늘리기',hold:1,kf:[{hip:[90,158],t:28,h:[140,150],f:[158,164],kp:'up',f2:[122,164],kp2:'up'},{hip:[90,158],t:40,h:[150,156],f:[158,164],kp:'up',f2:[122,164],kp2:'up'}],c:'허리를 편 채 뻗은 다리 쪽으로 숙이기',e:'허벅지 뒤가 당기는 만큼만',w:['',''],p:['hams'],s:['calves','lowerback'],bk:()=>X.pad([30,166],[196,166],5)},
+ m_butterfly:{n:'나비 자세 (허벅지 안쪽)',hold:1,kf:[{fv:1,hy:151,fw:4,fy:164,ls:.86,h:[-14,42]},{fv:1,hy:152,fw:4,fy:164,ls:.86,h:[-14,44]}],c:'발바닥을 붙이고 무릎을 바닥 쪽으로 열기',e:'허리를 편 채 숨을 길게',w:['',''],p:['glutes'],s:['hams'],bk:()=>X.pad([40,166],[200,166],5)},
+ m_cobra:{n:'엎드려 가슴 들기 (스핑크스)',kf:[{hip:[106,160],t:90,h:[168,165],ep:'down',f:[40,164],kp:'up'},{hip:[106,160],t:66,h:[166,165],ep:'down',f:[40,164],kp:'up'}],c:'골반은 바닥에 두고 아래팔로 밀어 가슴 들기',e:'천천히 내리기',w:['',''],p:['abs'],s:['lowerback'],bk:()=>X.pad([20,166],[200,166],5)}});
 /* 자세한 방법: how(단계), br(호흡), tip(주의), sd(좌우 따로), rk(이 부위가 아프면 뺌), imp(충격 동작) */
 const MOVEH={
  w_arm:{how:['발을 어깨너비로 서서 팔을 옆으로 편다','작은 원부터 시작해 점점 크게 앞으로 10번','같은 방법으로 뒤로 10번'],br:'편하게 계속 쉰다',tip:'어깨에 걸리는 느낌이 있으면 원을 작게 해요'},
@@ -1327,35 +1458,41 @@ const MOVEH={
  w_cat:{how:['네발 기기 자세: 손은 어깨 아래, 무릎은 엉덩이 아래','숨을 내쉬며 등을 둥글게 말아 천장으로 민다 (고양이)','숨을 들이마시며 가슴을 앞으로 내밀고 등을 살짝 오목하게 (소)'],br:'동작 하나에 숨 한 번, 천천히',tip:'허리가 아프면 아프지 않은 범위에서 작게 움직여요',rk:['wrist']},
  w_legsw:{how:['벽이나 기둥을 한 손으로 잡고 선다','한 다리를 앞뒤로 시계추처럼 흔든다 (점점 크게)','정해진 시간 뒤 반대쪽'],br:'편하게 계속 쉰다',tip:'허리를 같이 흔들지 말고 다리만 움직여요',sd:1,rk:['hip']},
  w_glute:{how:['누워서 무릎을 세우고 발을 엉덩이 가까이','발뒤꿈치로 밀며 엉덩이를 들어 1초 조인다','천천히 내린다'],br:'올릴 때 내쉰다',tip:'허리가 아닌 엉덩이로 드는 느낌을 찾아요'},
- s_chest:{how:['문틀이나 벽 모서리에 팔꿈치를 어깨 높이로 댄다 (없으면 손을 뒤로 깍지)','몸을 앞으로 살짝 내밀어 가슴 앞이 늘어나게 한다','당기는 느낌이 10점 중 3~4 정도에서 멈춰 버틴다'],br:'4초 들이마시고 6초 내쉬며 버틴다',tip:'어깨 앞이 찌릿하면 팔 높이를 낮춰요',sd:1},
- s_lat:{how:['두 손을 머리 위로 깍지 끼고 위로 길게 늘인다','몸을 한쪽으로 천천히 기울여 겨드랑이 아래와 옆구리를 늘인다','정해진 시간 뒤 반대쪽'],br:'내쉴 때 조금 더 기울인다',tip:'몸이 앞으로 숙여지지 않게 옆으로만',sd:1},
+ s_chest:{how:['매트에 양반다리로 앉아 허리를 세운다','두 팔을 옆으로 벌려 손바닥이 앞을 보게 하고 팔을 살짝 뒤로 보낸다','가슴을 앞으로 내밀고 날개뼈를 모아 10점 중 3~4 정도로 당기면 버틴다'],br:'4초 들이마시고 6초 내쉬며 버틴다',tip:'어깨 앞이 찌릿하면 팔 높이를 낮춰요. 헬스장이면 문틀에 팔꿈치를 대고 해도 돼요'},
+ s_lat:{how:['양반다리로 앉아 두 손을 머리 위로 깍지 끼고 위로 길게 늘인다','몸을 한쪽으로 천천히 기울여 겨드랑이 아래와 옆구리를 늘인다','정해진 시간 뒤 반대쪽'],br:'내쉴 때 조금 더 기울인다',tip:'몸이 앞으로 숙여지지 않게 옆으로만',sd:1},
  s_ham:{how:['한 발을 앞으로 내밀어 뒤꿈치만 바닥에, 발끝은 위로','허리를 편 채 엉덩이를 뒤로 빼며 상체를 숙인다','허벅지 뒤가 당기는 곳에서 멈춘다'],br:'숨을 길게 내쉬며 버틴다',tip:'허리를 둥글게 말아 손을 바닥에 대려고 하지 마세요',sd:1,rk:['back']},
  s_quad:{how:['벽을 한 손으로 잡고 선다','반대 손으로 발목을 잡아 뒤꿈치를 엉덩이 쪽으로 당긴다','무릎끼리 나란히, 엉덩이를 살짝 앞으로 밀면 더 늘어나요'],br:'편하게 길게 쉰다',tip:'발목이 안 잡히면 수건을 걸어 당겨요',sd:1,rk:['knee']},
  s_calf:{how:['벽을 밀고 한 발을 뒤로 크게 뺀다','뒷다리 무릎을 펴고 뒤꿈치를 바닥에 붙인다','종아리가 당기면 버틴다. 무릎을 살짝 굽히면 더 깊은 곳이 늘어나요'],br:'편하게 길게 쉰다',tip:'뒷발 끝이 정면을 보게 해요',sd:1,rk:['ankle']},
- s_tri:{how:['한 팔을 머리 위로 들고 팔꿈치를 굽혀 손을 등 뒤로 내린다','반대 손으로 팔꿈치를 머리 쪽으로 살짝 당긴다','팔 뒤쪽이 늘어나면 버틴다'],br:'내쉴 때 조금 더 당긴다',tip:'어깨가 아프면 팔꿈치를 덜 올려요',sd:1,rk:['shoulder']},
- s_shoulder:{how:['한 팔을 가슴 앞으로 가로질러 뻗는다','반대 팔로 팔꿈치 위쪽을 몸 쪽으로 당긴다','어깨 뒤가 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'어깨를 귀 쪽으로 올리지 않아요',sd:1},
+ s_tri:{how:['양반다리로 앉아 한 팔을 머리 위로 들고 팔꿈치를 굽혀 손을 등 뒤로 내린다','반대 손으로 팔꿈치를 머리 쪽으로 살짝 당긴다','팔 뒤쪽이 늘어나면 버틴다'],br:'내쉴 때 조금 더 당긴다',tip:'어깨가 아프면 팔꿈치를 덜 올려요',sd:1,rk:['shoulder']},
+ s_shoulder:{how:['양반다리로 앉아 한 팔을 가슴 앞으로 가로질러 뻗는다','반대 팔로 팔꿈치 위쪽을 몸 쪽으로 당긴다','어깨 뒤가 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'어깨를 귀 쪽으로 올리지 않아요',sd:1},
  s_hipflex:{how:['한쪽 무릎을 바닥에 대고 다른 발은 앞에 둔다 (무릎 아래 수건)','엉덩이를 조이고 골반을 살짝 앞으로 민다','뒷다리 허벅지 앞과 골반 앞이 늘어나면 버틴다'],br:'내쉴 때 골반을 조금 더 앞으로',tip:'오래 앉아 있는 사람에게 특히 좋아요. 허리를 꺾지 않아요',sd:1,rk:['knee']},
  s_child:{how:['무릎을 꿇고 엉덩이를 발뒤꿈치 쪽으로 앉는다','팔을 앞으로 길게 뻗고 이마를 바닥 가까이','숨을 등 쪽으로 깊게 들이마시며 버틴다'],br:'등이 부풀도록 깊게',tip:'무릎이 아프면 무릎 사이를 넓히거나 베개를 끼워요',rk:['knee']},
+ m_angel:{how:['매트에 누워 무릎을 세우고 허리를 바닥에 붙인다','팔을 W자로: 팔꿈치 약 90도, 팔 전체를 바닥에','바닥에서 떼지 않고 팔을 Y자로 머리 위로 미끄러뜨렸다가 W로 내리며 날개뼈를 모은다'],br:'올릴 때 내쉬고 내릴 때 들이마신다',tip:'손등이 바닥에서 뜨면 거기까지만. 굽은 등·말린 어깨를 펴 줘요',rk:['shoulder']},
+ m_thread:{how:['네발 기기 자세 (손은 어깨 아래, 무릎은 골반 아래)','한 손을 손등이 바닥에 닿게 반대쪽 겨드랑이 아래로 밀어 넣으며 어깨와 귀를 바닥 쪽으로','천천히 돌아와 같은 팔을 천장으로 들어 가슴을 연다'],br:'넣을 때 내쉬고 열 때 들이마신다',tip:'허리가 아니라 등 가운데(흉추)를 돌린다는 느낌으로',sd:1,rk:['wrist','shoulder']},
+ m_knee:{how:['매트에 누워 두 다리를 편다','한쪽 무릎을 굽혀 두 손으로 정강이 아래를 감싸 가슴 쪽으로 당긴다','반대 다리는 바닥에 편 채, 엉덩이와 허리 아래가 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'무릎 앞이 아프면 허벅지 뒤를 잡고 당겨요',sd:1,rk:['hip']},
+ m_seatham:{how:['매트에 앉아 한 다리를 앞으로 펴고 반대 발바닥은 뻗은 다리 허벅지 안쪽에 댄다','뻗은 다리의 발끝을 몸 쪽으로 당긴다','허리를 편 채 배꼽을 허벅지 쪽으로 숙여 허벅지 뒤가 당기면 버틴다'],br:'내쉴 때 조금 더 숙인다',tip:'등을 둥글게 말아 손을 발끝에 대려고 하지 마세요. 무릎은 살짝 굽혀도 돼요',sd:1,rk:['back']},
+ m_butterfly:{how:['매트에 앉아 발바닥끼리 붙이고 뒤꿈치를 편한 만큼 몸 쪽으로','두 손으로 발을 감싸고 허리를 세운다','무릎을 바닥 쪽으로 열고, 더 늘리려면 허리를 편 채 살짝 숙인다'],br:'숨을 길게 내쉬며 무릎을 내려놓는다',tip:'손으로 무릎을 누르지 않아요',rk:['hip','knee']},
+ m_cobra:{how:['매트에 엎드려 팔꿈치를 어깨 아래에 둔다','골반과 다리는 바닥에 둔 채 아래팔로 밀어 가슴을 든다','2초 머문 뒤 천천히 내린다'],br:'들 때 내쉬고 내릴 때 들이마신다',tip:'허리가 찌릿하면 높이를 낮추거나 빼요. 오래 앉아 굽은 몸을 펴 줘요',rk:['back']},
  s_glute:{how:['누워서 무릎을 세운다','한 발목을 반대 무릎 위에 올려 숫자 4 모양을 만든다','아래 다리 허벅지를 가슴 쪽으로 당겨 엉덩이 바깥이 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'무릎 안쪽이 아프면 당기는 힘을 줄여요',sd:1,rk:['hip']}};
 for(const [k,v] of Object.entries(MOVEH))if(MOVE[k])Object.assign(MOVE[k],v);
 /* 분할별 준비 운동 (몸 데우기 → 그날 쓰는 관절 풀기) · 분할별 마무리 스트레칭 · 쉬는 날 유연성 */
-const WARMS={1:[['PULSE',40],['w_arm',30],['w_wslide',40],['w_cat',40],['w_hinge',30]],2:[['PULSE',40],['w_arm',30],['w_wslide',40],['w_cat',30],['w_sq',30]],
- 3:[['PULSE',40],['w_legsw',20],['w_sq',40],['w_glute',40],['w_lunge',40],['w_hinge',30]],4:[['PULSE',40],['w_arm',30],['w_wslide',40],['w_cat',30],['w_glute',30]]};
-const STRS={1:[['s_lat',30],['s_shoulder',30],['s_chest',30],['s_child',40]],2:[['s_chest',30],['s_tri',30],['s_shoulder',30],['s_lat',30]],
- 3:[['s_quad',30],['s_ham',30],['s_hipflex',30],['s_glute',30],['s_calf',30]],4:[['s_shoulder',30],['s_chest',30],['s_lat',30],['s_child',40],['s_hipflex',30]]};
+const WARMS={1:[['w_cat',40],['m_angel',40],['m_thread',25],['s_lat',25],['s_child',30]],2:[['w_cat',40],['m_angel',40],['m_thread',25],['s_chest',30],['m_cobra',30]],
+ 3:[['w_cat',30],['w_glute',40],['m_knee',25],['s_hipflex',25],['m_seatham',25],['m_butterfly',30]],4:[['w_cat',30],['m_angel',40],['m_thread',25],['w_glute',30],['s_hipflex',25]]};
+const STRS={1:[['s_lat',30],['s_shoulder',30],['s_chest',30],['s_child',40]],2:[['s_chest',30],['s_tri',30],['s_shoulder',30],['m_cobra',30]],
+ 3:[['m_seatham',30],['s_hipflex',30],['s_glute',30],['m_butterfly',30],['m_knee',30]],4:[['s_shoulder',30],['s_chest',30],['s_lat',30],['s_child',40],['s_hipflex',30]]};
 /* 분할 방식이 바뀌어도 그날 쓰는 부위에 맞게: 전신·상체·하체·밀기·당기기·하체 */
 const KWARM={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
- full:[['PULSE',40],['w_arm',30],['w_cat',30],['w_sq',30],['w_glute',30],['w_hinge',30]]};
+ full:[['w_cat',30],['m_angel',30],['m_thread',25],['w_glute',30],['s_hipflex',25],['m_knee',25]]};
 const KSTR={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
- full:[['s_chest',30],['s_lat',30],['s_quad',30],['s_ham',30],['s_hipflex',30],['s_glute',30]]};
+ full:[['s_chest',30],['s_lat',30],['m_seatham',30],['s_hipflex',30],['s_glute',30],['s_child',30]]};
 function dayMoves(tbl,K,split){const k=typeof DKIND==='function'?DKIND(split):'s'+split;const v=K[k];return Array.isArray(v)?v:tbl[v]||tbl[1]}
-const FLEX=[['w_cat',40],['w_wslide',40],['s_child',40],['s_hipflex',30],['s_glute',30],['s_ham',30],['s_quad',30],['s_chest',30],['s_lat',30],['s_calf',30]];
+const FLEX=[['w_cat',40],['m_angel',40],['m_thread',30],['s_child',40],['m_cobra',30],['s_hipflex',30],['s_glute',30],['m_seatham',30],['m_butterfly',40],['m_knee',30],['s_chest',30],['s_lat',30]];
 const WARMUP=WARMS[1],STRETCH=STRS[1];
 /* 통증·체중·나이를 반영해 실제로 할 목록을 만든다 (좌우 따로인 동작은 두 번) */
 function moveList(kind,split){const p=S.profile||{};const pm=typeof painMap==='function'?painMap(p):{};const bm=typeof bmiOf==='function'?bmiOf(p):null;
  const soft=(bm&&bm.v>=30)||(+p.ageN>=60)||p.age==='a60'||['knee','ankle','hip'].some(r=>pm[r]);
  const base=kind==='warm'?dayMoves(WARMS,KWARM,split):kind==='flex'?FLEX:dayMoves(STRS,KSTR,split);const out=[];
- for(let [id,sec] of base){if(id==='PULSE')id=soft?'w_march':'w_jj';const m=MOVE[id];if(!m)continue;if((m.rk||[]).some(r=>pm[r]==='red'||pm[r]==='mod'))continue;
+ for(let [id,sec] of base){if(id==='PULSE')continue;const m=MOVE[id];if(!m)continue;if((m.rk||[]).some(r=>pm[r]==='red'||pm[r]==='mod'))continue;
   if(m.sd){out.push([id,sec,'오른쪽'],[id,sec,'왼쪽'])}else out.push([id,sec])}
  return out}
 const ALT={lats:'latpd',midback:'seatrow',traps:'tbar',chest:'cpress',frontdelt:'dbsp',sidedelt:'latraise',reardelt:'dbrear',biceps:'dbcurl',triceps:'ropepd',forearm:'hammer',abs:'revcr',oblique:'revcr',quads:'gobsq',hams:'legcurl',glutes:'rdl',calves:'calf',lowerback:'rdl'};
@@ -1380,7 +1517,7 @@ let ACX=null;function tone(f=660,d=.06,v=.12){try{ACX=ACX||new (window.AudioCont
 const KN=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘','열셋','열넷','열다섯','열여섯','열일곱','열여덟','열아홉','스물'];
 function say(t,force){if(!t||(LS.get('fit4:amute')&&!force))return;try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.1;ss.speak(u)}catch(e){}}
 /* 플레이어: el 안에 그림을 그리고 시간에 맞춰 움직인다 */
-function makePlayer(el,a,e,opt={}){for(const Q of [...PLAYERS])if(Q.el===el)PLAYERS.delete(Q);const P={el,a,e,col:segCol(e),slow:!!opt.slow,t0:performance.now(),paused:RM&&!opt.auto,pt:0,seg:-1,cyc:0,onSeg:null,J0:joints(a.kf[0])};
+function makePlayer(el,a,e,opt={}){for(const Q of [...PLAYERS])if(Q.el===el)PLAYERS.delete(Q);const P={el,a,e,col:segCol(e),slow:!!opt.slow,t0:performance.now(),paused:RM&&!opt.auto,pt:performance.now(),seg:-1,cyc:0,onSeg:null,J0:joints(a.kf[0])};
  P.tl=timeline(a,P.slow);P.len=P.tl.reduce((s,x)=>s+x.dur,0);
  P.at=now=>{const el2=((P.paused?P.pt:now)-P.t0)/1000;return Math.max(0,el2)};
  P.trail=trailOf(a);P.render=(pose,J)=>{J=J||joints(pose);P.el.querySelector('.fig-g').innerHTML=shadowOf(J)+P.trail+(a.bk?a.bk(J,P.J0):'')+drawFig(J,P.col)+(a.fr?a.fr(J,P.J0):'')};
@@ -1393,7 +1530,7 @@ function makePlayer(el,a,e,opt={}){for(const Q of [...PLAYERS])if(Q.el===el)PLAY
  P.pause=()=>{if(P.paused)return;P.pt=performance.now();P.paused=true};
  P.restart=()=>{P.t0=performance.now();P.pt=P.t0;P.seg=-1;P.cyc=0;P.lastT=-1};
  P.setSlow=v=>{const t=P.at(performance.now())/P.len;P.slow=v;P.tl=timeline(a,v);P.len=P.tl.reduce((s,x)=>s+x.dur,0);const now=performance.now();P.t0=now-t*P.len*1000;if(P.paused)P.pt=now};
- el.innerHTML=`<svg viewBox="0 -14 240 188" class="anim-svg" role="img" aria-label="${esc((e&&e.n)||a.n||'동작')} 동작 그림"><line x1="0" y1="${AL.GY}" x2="240" y2="${AL.GY}" stroke="var(--line)" stroke-width="2"/><g class="fig-g"></g></svg><div class="anim-over" hidden></div><div class="cap" aria-live="off"></div>`;
+ el.innerHTML=`<svg viewBox="0 -14 240 188" class="anim-svg" role="img" aria-label="${esc((e&&e.n)||a.n||'동작')} 동작 그림"><line x1="0" y1="${AL.GY}" x2="240" y2="${AL.GY}" stroke="var(--line)" stroke-width="2"/><g class="fig-g"></g></svg><div class="anim-over" hidden></div>${FIGLEG}<div class="cap" aria-live="off"></div>`;
  P.render(a.kf[0],P.J0);P.cap(P.tl[0]);PLAYERS.add(P);animKick();return P}
 
 /* ---------- 운동 상세 화면의 애니메이션 + 따라하기 ---------- */
@@ -1429,28 +1566,28 @@ let RT=null;
 function routinePlay(kind,split){split=split||(curSession()?curSession().split:(typeof pickSplit!=='undefined'&&pickSplit)||nextSplit());const list=moveList(kind,split);const total=list.reduce((s,x)=>s+x[1],0);
  const ttl=kind==='warm'?`준비 운동 · D${split} ${SN(split)}`:kind==='flex'?'쉬는 날 유연성 루틴':`마무리 스트레칭 · D${split} ${SN(split)}`;
  dialog(`<h2>${esc(ttl)} <small class="muted">약 ${Math.max(1,Math.round(total/60))}분</small></h2><p class="muted" id="rtStep"></p><h3 id="rtName" style="margin:4px 0"></h3><div class="anim" id="rtAnim"></div><div class="rtbar"><i id="rtBar"></i></div><p class="disp" id="rtSec" style="font-size:40px;text-align:center;margin:6px 0"></p>
- <ol class="steps rthow" id="rtHow"></ol><p class="muted" id="rtTip"></p>${kind!=='flex'&&((S.profile||{}).eqp||[]).includes('tread')?`<p class="muted">러닝머신·실내 자전거가 있으면 ${kind==='warm'?'시작 전 5분 가볍게 걷기(대화 가능한 속도)로':'끝나고 3~5분 천천히 걷기로 심박을 내린 뒤 스트레칭해도'} 좋아요.</p>`:''}
+ <ol class="steps rthow" id="rtHow"></ol><div id="rtPose"></div><p class="muted" id="rtTip"></p>${kind==='warm'?'<p class="muted">러닝 5~10분(대화할 수 있는 속도)으로 몸을 데운 뒤 매트에서 하세요.</p>':kind==='stretch'?'<p class="muted">끝나고 3~5분 천천히 걸어 숨을 고른 뒤 매트에서 하면 좋아요.</p>':''}
  <div class="row" style="justify-content:space-between"><button class="btn" id="rtStop">그만</button><div class="row"><button class="btn" id="rtPause">멈춤</button><button class="btn pri" id="rtNext">다음 ▶</button></div></div>`,b=>{
   RT={kind,list,i:-1,left:0,paused:false,iv:0};const go=i=>{RT.i=i;if(i>=list.length)return rtEnd(true);const [id,sec,side]=list[i];const mv=MOVE[id];RT.left=sec;RT.sec=sec;const nx=list[i+1];
    b.querySelector('#rtStep').textContent=`${i+1} / ${list.length}${nx?' · 다음: '+MOVE[nx[0]].n+(nx[2]?' ('+nx[2]+')':''):''}`;b.querySelector('#rtName').textContent=mv.n+(side?` · ${side}`:'');makePlayer(b.querySelector('#rtAnim'),mv,{n:mv.n,p:mv.p,s:mv.s},{auto:1});
-   b.querySelector('#rtHow').innerHTML=(mv.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');b.querySelector('#rtTip').innerHTML=(mv.br?`<b>호흡</b> · ${esc(mv.br)}`:'')+(mv.tip?`<br><b>주의</b> · ${esc(mv.tip)}`:'');
+   b.querySelector('#rtHow').innerHTML=(mv.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');b.querySelector('#rtPose').innerHTML=poseHTML(MOVEP[id]);b.querySelector('#rtTip').innerHTML=(mv.br?`<b>호흡</b> · ${esc(mv.br)}`:'')+(mv.tip?`<br><b>주의</b> · ${esc(mv.tip)}`:'');
    say(`${mv.n}${side?', '+side:''}. ${mv.c}. ${sec}초`,1);rtShow()};
   RT.go=go;b.querySelector('#rtStop').onclick=()=>rtEnd(false);b.querySelector('#rtNext').onclick=()=>go(RT.i+1);
   b.querySelector('#rtPause').onclick=ev=>{RT.paused=!RT.paused;ev.target.textContent=RT.paused?'계속':'멈춤';for(const P of PLAYERS)if(P.el.id==='rtAnim')RT.paused?P.pause():P.play()};
   RT.iv=setInterval(()=>{if(!RT||RT.paused||$('#dlg').hidden){if(RT&&$('#dlg').hidden)rtEnd(false);return}RT.left--;if(RT.left<=0){tone(880,.12);go(RT.i+1);return}if(RT.left<=3){say(KN[RT.left],1);tone(520)}else if(RT.left===10)say('10초',1);rtShow()},1000);go(0)},'routine')}
 /* 유연성·스트레칭 가이드: 원리 + 루틴 목록 + 동작별 자세한 방법 */
 function flexGuide(){const sp=curSession()?curSession().split:nextSplit();const row=(kind,d,lab)=>{const L=moveList(kind,d);const sec=L.reduce((a,x)=>a+x[1],0);return `<button class="btn sm" data-rtk="${kind}:${d}">${esc(lab)} · ${Math.max(1,Math.round(sec/60))}분</button>`};
- const cardOf=id=>{const m=MOVE[id];return `<details class="how"><summary>${esc(m.n)}${m.hold?' <span class="tag">정적</span>':' <span class="tag">동적</span>'}${m.sd?' <span class="tag">좌우</span>':''}</summary><ol class="steps">${(m.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>${m.br?`<p><b>호흡</b> · ${esc(m.br)}</p>`:''}${m.tip?`<p><b>주의</b> · ${esc(m.tip)}</p>`:''}</details>`};
+ const cardOf=id=>{const m=MOVE[id];return `<details class="how"><summary>${esc(m.n)}${m.hold?' <span class="tag">정적</span>':' <span class="tag">동적</span>'}${m.sd?' <span class="tag">좌우</span>':''}</summary><ol class="steps">${(m.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>${m.br?`<p><b>호흡</b> · ${esc(m.br)}</p>`:''}${poseHTML(MOVEP[id])}${m.tip?`<p><b>주의</b> · ${esc(m.tip)}</p>`:''}</details>`};
  dialog(`<h2>유연성·스트레칭 가이드</h2>
  <div class="card"><b>언제 무엇을</b><ul style="margin:6px 0 0;padding-left:18px">
- <li><b>운동 전 (5분)</b>: 몸을 데우는 동작 → 그날 쓰는 관절을 움직이며 푸는 <b>동적</b> 동작. 오래 버티는 스트레칭은 운동 직전엔 짧게만.</li>
+ <li><b>운동 전 (5분)</b>: 러닝 5~10분으로 몸을 데운 뒤 매트에서 앉거나 누워서 하는 스트레칭. 한 동작 20~30초로 짧게 하고, 오래 버티는 건 운동 뒤로.</li>
  <li><b>첫 운동</b>: 본 세트 전에 가벼운 무게로 워밍업 세트 1~2개 (운동 화면에 자동 표시).</li>
  <li><b>운동 후 (3~5분)</b>: 그날 쓴 근육을 <b>정적</b>으로 늘리기. 한 동작 20~30초씩, 근육마다 합계 약 60초.</li>
  <li><b>쉬는 날</b>: 유연성 루틴 8~10분. 주 2~3회 이상 하면 관절 가동 범위가 늘어요.</li>
  <li><b>강도</b>: 당기는 느낌 10점 중 3~4. 통증·저림이 오면 멈춰요. 반동으로 튕기지 않아요.</li></ul></div>
  <h3>바로 시작</h3><div class="row" style="flex-wrap:wrap;gap:6px">${row('warm',sp,`오늘(D${sp}) 준비 운동`)}${row('stretch',sp,`오늘(D${sp}) 마무리`)}${row('flex',sp,'쉬는 날 유연성')}</div>
  <details class="how"><summary>운동 날별 루틴 보기</summary>${DK().map(d=>`<p><b>D${d} ${esc(SN(d))}</b><br>준비: ${moveList('warm',d).map(x=>MOVE[x[0]].n+(x[2]?'('+x[2][0]+')':'')).join(' → ')}<br>마무리: ${moveList('stretch',d).map(x=>MOVE[x[0]].n+(x[2]?'('+x[2][0]+')':'')).join(' → ')}</p><div class="row">${row('warm',d,'준비')}${row('stretch',d,'마무리')}</div>`).join('')}</details>
- <h3>동작별 자세한 방법</h3>${Object.keys(MOVEH).map(cardOf).join('')}
+ <h3>동작별 자세한 방법</h3>${[...new Set([...Object.values(WARMS),...Object.values(STRS),KWARM.full,KSTR.full,FLEX].flat().map(x=>x[0]))].filter(k=>MOVE[k]&&MOVE[k].how).map(cardOf).join('')}
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="dlgx">닫기</button></div>`,b=>{b.querySelector('#dlgx').onclick=closeDlg;b.querySelectorAll('[data-rtk]').forEach(x=>x.onclick=()=>{const [k,d]=x.dataset.rtk.split(':');routinePlay(k,+d)})})}
 function rtShow(){if(!RT)return;const s=$('#rtSec'),bar=$('#rtBar');if(s)s.textContent=RT.left+'초';if(bar)bar.style.width=((RT.sec-RT.left)/RT.sec*100)+'%'}
 function rtEnd(done){if(!RT)return;clearInterval(RT.iv);const kind=RT.kind;RT=null;closeDlg();try{speechSynthesis.cancel()}catch(e){}
