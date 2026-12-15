@@ -277,6 +277,16 @@ input.flash{outline:3px solid var(--red);transition:outline .3s}
 .seg .chip{min-width:0;padding:6px 4px;text-align:center;justify-content:center;font-size:14px;border-radius:12px;white-space:nowrap}
 .note-split{margin:10px 2px 6px;font-size:14px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cal .c.d{background:#b3202a}}:root[data-theme=dark] .cal .c.d{background:#b3202a}
+.mic{margin-top:8px}
+/* 13차 터치 점검(아이폰 SE·갤럭시 S8·아이패드 미니 에뮬레이션): 누르는 곳은 가로·세로 44px 이상, 글자는 12px 이상 */
+.btn.sm,.tile .ed button,.toast button{min-height:44px}
+.btn{min-width:44px}
+.rir button{min-width:44px}
+.bdg small,.bwc text,.bmil,.pics .pcap,.eqc span,.eqc small,.eqst{font-size:12px}
+.sec a[href$="privacy.html"]{display:inline-block;padding:13px 0}
+@media(max-width:350px){.recq{grid-template-columns:1fr;gap:4px}}
+.ring small,.flame small{font-size:12px}
+a.yt{display:inline-block;padding:12px 0}
 </style>
 </head>
 <body>
@@ -865,7 +875,7 @@ function renderSheet(){if(!cur)return;const e=EXM[cur.id];if(!e){closeSheet();re
  <div class="fig" style="max-width:300px;margin:0 auto">${figure(e.p,e.s,e.n+' 근육')}${figLegend(e.p,e.s)}</div>
  ${g.none&&cands.length?`<div class="warnbox nogear">이 기구가 없다고 표시했어요. 대체 운동: ${cands.map(c=>`<button class="btn sm" data-swap="${esc(c.id)}">${esc(c.n)}로 바꾸기</button>`).join(' ')}</div>`:''}
  ${risk.length?`<div class="warnbox">통증 부위와 관련된 운동이에요. 가벼운 무게로 하고, 아프면 통증 버튼을 누르고 멈추세요. 통증이 계속되면 전문가와 상담하세요.</div>`:''}
- <div class="target sec"><div class="muted">${r.explore?'오늘 목표 (탐색 세션)':'오늘 목표'}${r.body?' · '+esc(r.vname):''}</div><div class="big">${tgtBig}</div><div class="reason">${esc(r.reason)}</div>${(()=>{const ri=recInfo(e.id,r);const a=[ri.vs,ri.trend].filter(Boolean);return `${a.length?`<div class="muted recinfo">${a.map(esc).join(' · ')}</div>`:''}<div class="muted recinfo">추천 신뢰도 <b class="cf ${ri.conf.lv==='높음'?'hi':ri.conf.lv==='보통'?'mid':'lo'}">${ri.conf.lv}</b> · ${esc(ri.conf.why)}</div>`})()}
+ <div class="target sec"><div class="muted">${r.explore?'오늘 목표 (탐색 세션)':'오늘 목표'}${r.body?' · '+esc(r.vname):''}</div><div class="big">${tgtBig}</div><div class="reason">${esc(r.reason)}</div>${micOK()&&!p.hold?`<button type="button" class="btn sm mic" id="micIn" aria-label="말로 이번 세트 무게와 횟수 넣기">🎤 말로 넣기</button>`:''}${(()=>{const ri=recInfo(e.id,r);const a=[ri.vs,ri.trend].filter(Boolean);return `${a.length?`<div class="muted recinfo">${a.map(esc).join(' · ')}</div>`:''}<div class="muted recinfo">추천 신뢰도 <b class="cf ${ri.conf.lv==='높음'?'hi':ri.conf.lv==='보통'?'mid':'lo'}">${ri.conf.lv}</b> · ${esc(ri.conf.why)}</div>`})()}
  ${r.body?'':`<div class="conv">${esc(convText(e,r.w))}</div>`}
  ${warm.length?`<div class="conv row" style="margin-top:8px">워밍업 (선택): ${warm.map(x=>`${num(x.w)}${u} × ${x.r}`).join(', ')} ${warmDone(e.id)?'<span class="tag">기록됨</span>':'<button class="btn sm" id="warmLog">워밍업 했어요</button>'}</div>`:''}
  ${r.explore?'<div class="conv">탐색 방법: 1세트 후 12회가 쉬우면(여유 4회 이상) 다음 세트에 10~15% 올리고, 15회 이상 되면 20% 올려요. 10회가 안 되면 10% 내려요. 다음 세트 칸에 자동으로 채워져요.</div>':''}
@@ -879,7 +889,7 @@ function renderSheet(){if(!cur)return;const e=EXM[cur.id];if(!e){closeSheet();re
  ${r.body?`<details class="how"><summary>난이도 단계</summary><ol>${e.vars.map((x,i)=>`<li>${i===r.lvl?'<b>'+esc(x)+' (지금)</b>':esc(x)}</li>`).join('')}</ol><p class="muted">모든 세트에서 목표를 채우면 ${e.mode==='time'?'10초':'5회'}씩 늘리고, ${e.cap}${r.unit}에 닿으면 다음 단계로 넘어가요.</p></details>`:''}
  ${gearF}
  <details class="how"><summary>대체 운동</summary>${cands.length?`<p class="muted">기구가 없거나 사람이 많을 때, 같은 부위 운동으로 바꿀 수 있어요 (루틴에 반영).</p><div class="chips">${cands.map(c=>`<button class="chip" data-swap="${esc(c.id)}">${esc(c.n)} · ${EQN[c.eq]}</button>`).join('')}</div>`:'<p class="muted">등록된 대체 운동이 없어요.</p>'}</details>
- <p class="muted">더 보고 싶다면: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.en||e.n)+(e.en?' exercise form':' 자세'))}" target="_blank" rel="noopener">유튜브에서 "${esc(e.n)}" 실제 영상 찾기</a></p>
+ <p class="muted">더 보고 싶다면: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.en||e.n)+(e.en?' exercise form':' 자세'))}" target="_blank" rel="noopener" class="yt">유튜브에서 "${esc(e.n)}" 실제 영상 찾기</a></p>
  ${r.hist.length?`<details class="how"><summary>이 운동 기록 (${r.hist.length}회)</summary><table class="sets"><tbody>${r.hist.slice(-8).reverse().map(h=>`<tr><td style="text-align:left">${h.date}</td><td>${r.body?h.top+r.unit:num(h.top)+u}</td><td>${h.reps||''}</td><td>${h.e1?'1RM '+num(Math.round(h.e1*10)/10):''}</td></tr>`).join('')}</tbody></table></details>`:''}
  ${aiReady()?`<div class="ai sec"><h3>AI 코치에게 묻기</h3><p class="muted">이 운동 설명, 기록 요약, 엔진 추천만 보내요. 무게 제안은 엔진 추천의 ±10% 안에서만 받아들여요.${aiLeftNote()}</p>
  <div class="row"><button class="btn sm" id="aiWhy">이 목표 설명해줘</button>${r.body?'':'<button class="btn sm" id="aiAdj">오늘 무게 조정 제안</button>'}${cands.length?'<button class="btn sm" id="aiSub">대체 운동 골라줘</button>':''}</div>
@@ -890,8 +900,9 @@ function restOf(e){const d=S.profile&&+S.profile.rest;return d?Math.round(e.rest
 
 /* ================= 세트 완료 / 검증 ================= */
 function completeSet(n){const e=EXM[cur.id],r=recommend(e.id),done=exSets(e.id);const er=$('#er-'+n);er.textContent='';
- if(done[n]){const s=curSession();const removed=s.sets.splice(done[n].idx,1)[0];s.gone=s.gone||[];if(removed.sid)s.gone.push(removed.sid);touch(s);renderSheet();
-  toast(`${n+1}세트 완료를 취소했어요`,'다시 완료',()=>{const again={...removed,sid:'x'+rid(),u:Date.now()};s.sets.push(again);touch(s);renderSheet()});return}
+ if(done[n]){const s=curSession();const at=done[n].idx,removed=s.sets.splice(at,1)[0];s.gone=s.gone||[];if(removed.sid)s.gone.push(removed.sid);touch(s);renderSheet();
+  toast(`${n+1}세트 완료를 취소했어요`,'다시 완료',()=>{const c=curSession();if(!c||c.id!==s.id)return;c.gone=(c.gone||[]).filter(x=>x!==removed.sid);c.sets.splice(Math.min(at,c.sets.length),0,{...removed,u:Date.now()});touch(c);if(cur)renderSheet()});
+  return}
  if(n>done.length){er.textContent='앞 세트부터 완료해 주세요';return}
  const rIn=$('#r-'+n),wIn=$('#w-'+n);const rv=rIn.value.trim()===''?NaN:Number(rIn.value);
  if(!Number.isFinite(rv)||rv<=0||!Number.isInteger(rv)||rv>=(e.mode==='time'?601:100)){er.textContent=e.mode==='time'?'1~600초 사이 정수로 넣어 주세요':'횟수는 1~99 사이 정수로 넣어 주세요';rIn.focus();return}
@@ -908,17 +919,38 @@ function completeSet(n){const e=EXM[cur.id],r=recommend(e.id),done=exSets(e.id);
  speak(allDone?`${e.n} 끝. 휴식 후 다음 운동으로 넘어가세요.`:`${n+1}세트 완료. 휴식 ${rest}초.`);
  requestAnimationFrame(()=>{const nx=document.querySelector(`#sheet tr[data-row="${n+1}"]`)||document.querySelector('#sheet .addset')||document.querySelector('#sheet tr[data-row]:last-child');if(nx)nx.scrollIntoView({block:'center',behavior:'smooth'})});
  startTimer(rest,allDone?`${e.n} 끝! 다음 운동으로`:`${e.n} ${cnt+1}세트 준비`,allDone?'다음 운동을 시작하세요':(cnt+1===r.sets?'마지막 세트입니다. 시작하세요':`${cnt+1}세트 시작하세요`))}
+/* 말로 넣기: "60킬로 10개", "십 개", "육십 열" 같은 말을 무게·횟수로 바꿔 다음 세트 칸에 넣는다 (완료는 사용자가 누름).
+   음성 인식은 브라우저가 처리하며(크롬은 구글 서버를 거칠 수 있음), 앱은 인식된 글자만 쓴다. */
+function micOK(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+const VKN={하나:1,한:1,둘:2,두:2,셋:3,세:3,넷:4,네:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9},VKT={열:10,스물:20,스무:20,서른:30,마흔:40,쉰:50,예순:60,일흔:70,여든:80,아흔:90},VKS={일:1,이:2,삼:3,사:4,오:5,육:6,칠:7,팔:8,구:9};
+function koNum(w){if(/^\d+(\.\d+)?$/.test(w))return +w;let m=w.match(/^(열|스물|스무|서른|마흔|쉰|예순|일흔|여든|아흔)?(하나|한|둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟|아홉)?$/);if(m&&(m[1]||m[2]))return (VKT[m[1]]||0)+(VKN[m[2]]||0);
+ m=w.match(/^(?:([이삼사오육칠팔구])?(십))?([일이삼사오육칠팔구])?$/);if(m&&(m[2]||m[3]))return (m[2]?(VKS[m[1]]||1)*10:0)+(VKS[m[3]]||0);return null}
+function voiceParse(txt){const t=String(txt||'').replace(/,/g,' ').replace(/(\d)\s*점\s*(\d)/g,'$1.$2').replace(/kg|키로|킬로그램|킬로/gi,' 킬로 ').replace(/lb|파운드/gi,' 파운드 ').replace(/(개|회|번|초)/g,' $1 ').trim();
+ const tok=t.split(/\s+/);const nums=[];for(let i=0;i<tok.length;i++){let v=koNum(tok[i]);if(v==null)continue;let unit=tok[i+1]||'';if(tok[i+1]==='반'){v+=.5;unit=tok[i+2]||''}else if(/킬로|파운드/.test(unit)&&tok[i+2]==='반')v+=.5;nums.push({v,unit})}
+ let w=null,r=null;for(const x of nums){if(/킬로|파운드/.test(x.unit)&&w==null)w=x.v;else if(/개|회|번|초/.test(x.unit)&&r==null)r=x.v}
+ const rest=nums.filter(x=>x.v!==w&&x.v!==r);if(w==null&&r==null&&rest.length>=2){w=rest[0].v;r=rest[1].v}else if(r==null&&rest.length){r=rest[rest.length-1].v}
+ return{w,r:r!=null&&Number.isInteger(r)?r:null}}
+document.addEventListener('click',ev=>{if(!ev.target.closest('#micIn')||!cur)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const rec=new SR();rec.lang='ko-KR';rec.interimResults=false;rec.maxAlternatives=3;
+ const b=$('#micIn');b.disabled=true;b.textContent='🎤 듣는 중… (예: 60킬로 10개)';
+ rec.onresult=e=>{const alts=[...e.results[0]].map(x=>x.transcript);let got=null,heard=alts[0];for(const a of alts){const v=voiceParse(a);if(v.r!=null||v.w!=null){got=v;heard=a;break}}
+  const k=exSets(cur.id).length,wIn=$('#w-'+k),rIn=$('#r-'+k);if(!got||!rIn){toast(`"${heard}" 을(를) 알아듣지 못했어요. 예: 60킬로 10개`);return}
+  if(got.w!=null&&wIn&&!wIn.readOnly)wIn.value=got.w;if(got.r!=null)rIn.value=got.r;rIn.focus();toast(`"${heard}" → ${got.w!=null?num(got.w)+U()+' ':''}${got.r!=null?got.r+'회':''}. 맞으면 완료를 누르세요`)};
+ rec.onerror=e=>toast(e.error==='not-allowed'?'마이크 권한이 꺼져 있어요':'음성을 듣지 못했어요. 다시 눌러 주세요');rec.onend=()=>{const x=$('#micIn');if(x){x.disabled=false;x.textContent='🎤 말로 넣기'}};
+ try{rec.start()}catch(e){rec.onend()}});
 
 /* ================= 휴식 타이머 (새로고침해도 이어짐) ================= */
 let T={end:0,total:0,label:'',say:'',warned:false},tIv=0,actx=null;
-function startTimer(sec,label,say){T={end:Date.now()+sec*1000,total:sec,label,say:say||'',warned:sec<=12};LS.set('fit4:timer',T);$('#timer').hidden=false;document.body.classList.add('ton');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}clearInterval(tIv);tIv=setInterval(tick,250);tick()}
-function tick(){const left=Math.max(0,Math.round((T.end-Date.now())/1000));const t=$('#timer');
- t.innerHTML=`<div class="in"><span class="t">${Math.floor(left/60)}:${pad(left%60)}</span><span class="lb">${left?'휴식 · ':'휴식 끝 · '}${esc(T.label)}</span><span class="bt"><button type="button" data-t="-15" aria-label="15초 줄이기">-15</button><button type="button" data-t="15" aria-label="15초 늘리기">+15</button><button type="button" data-t="x">${left?'건너뛰기':'닫기'}</button></span><span class="bar"><i style="width:${T.total?(1-left/T.total)*100:100}%"></i></span></div>`;
+function startTimer(sec,label,say){T={end:Date.now()+sec*1000,total:sec,label,say:say||'',warned:sec<=12,paused:null};LS.set('fit4:timer',T);$('#timer').hidden=false;document.body.classList.add('ton');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}clearInterval(tIv);tIv=setInterval(tick,250);tick()}
+function tick(){const left=T.paused!=null?T.paused:Math.max(0,Math.round((T.end-Date.now())/1000));const t=$('#timer');
+ t.innerHTML=`<div class="in"><span class="t">${Math.floor(left/60)}:${pad(left%60)}</span><span class="lb">${T.paused!=null?'일시정지 · ':left?'휴식 · ':'휴식 끝 · '}${esc(T.label)}</span><span class="bt">${left?`<button type="button" data-t="p" aria-label="${T.paused!=null?'이어서':'일시정지'}">${T.paused!=null?'▶':'❚❚'}</button>`:''}<button type="button" data-t="-15" aria-label="15초 줄이기">-15</button><button type="button" data-t="15" aria-label="15초 늘리기">+15</button><button type="button" data-t="x">${left?'건너뛰기':'닫기'}</button></span><span class="bar"><i style="width:${T.total?(1-left/T.total)*100:100}%"></i></span></div>`;
+ if(T.paused!=null)return;
  if(left===10&&!T.warned){T.warned=true;speak('10초 남았습니다')}
  if(!left){clearInterval(tIv);tIv=0;LS.del('fit4:timer');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep();speak('휴식 끝. '+T.say)}}
 function closeTimer(){clearInterval(tIv);tIv=0;LS.del('fit4:timer');$('#timer').hidden=true;document.body.classList.remove('ton')}
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.35)}catch(e){}}
-$('#timer').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='x'){closeTimer();return}T.end=Math.max(Date.now(),T.end)+(+a)*1000;T.total=Math.max(T.total+(+a),1);if((T.end-Date.now())/1000>11)T.warned=false;LS.set('fit4:timer',T);if(!tIv)tIv=setInterval(tick,250);tick()});
+$('#timer').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='x'){closeTimer();return}
+ if(a==='p'){if(T.paused!=null){T.end=Date.now()+T.paused*1000;T.paused=null}else T.paused=Math.max(0,Math.round((T.end-Date.now())/1000));LS.set('fit4:timer',T);if(!tIv)tIv=setInterval(tick,250);tick();return}
+ if(T.paused!=null){T.paused=Math.max(0,T.paused+(+a));T.total=Math.max(T.total+(+a),1);LS.set('fit4:timer',T);tick();return}T.end=Math.max(Date.now(),T.end)+(+a)*1000;T.total=Math.max(T.total+(+a),1);if((T.end-Date.now())/1000>11)T.warned=false;LS.set('fit4:timer',T);if(!tIv)tIv=setInterval(tick,250);tick()});
 
 /* ================= 운동 끝내기 ================= */
 async function finish(){const s=curSession();if(!s)return;const ws=(s.sets||[]).filter(x=>x.type!=='w');
@@ -945,7 +977,7 @@ function renderRoutine(){const v=$('#v-routine');const R=routine();const plan=we
  if(aiPlan)renderPlan()}
 function renderPlan(){const o=$('#aiPlanOut');if(!o)return;const P=aiPlan;if(!P.items.length){o.textContent=P.summary||'바꿀 점이 없다고 해요.';return}
  o.innerHTML=`<p>${esc(P.summary||'')}</p>`+P.items.map((it,i)=>`<div class="card" style="margin:8px 0"><b>${esc(it.label)}</b><div class="muted">${esc(it.why||'')}</div><div class="row" style="margin-top:6px">${it.st?`<span class="tag">${it.st==='y'?'반영함':'거절함'}</span>`:`<button class="btn sm pri" data-acc="${i}">수락</button><button class="btn sm" data-rej="${i}">거절</button>`}</div></div>`).join('')}
-function swapEx(oldId,newId){const R=routine();for(const d of DK()){const i=R.days[d].indexOf(oldId);if(i>=0&&!R.days[d].includes(newId)){R.days[d][i]=newId;save('routine');return true}}return false}
+function swapEx(oldId,newId){const R=routine();for(const d of DK()){const i=R.days[d].indexOf(oldId);if(i>=0&&!R.days[d].includes(newId)){R.days[d][i]=newId;R.swaps=[...(Array.isArray(R.swaps)?R.swaps:[]),{d:today(),out:oldId,in:newId}].slice(-30);save('routine');return true}}return false}
 function addToDay(d,id){const R=routine();if(R.days[d].includes(id)){toast('이미 이 날 루틴에 있어요');return false}if(R.days[d].length>=10){toast('하루 최대 10종목까지 넣을 수 있어요');return false}R.days[d].push(id);save('routine');return true}
 function addExDialog(d){const inDay=new Set(routine().days[d]);const builtin=EX.filter(e=>!inDay.has(e.id));const mine=Object.values(EXM).filter(e=>e.c&&!inDay.has(e.id));const lib=SRV&&acct&&acct.library;
  dialog(`<h2>DAY ${d}에 운동 추가</h2>
@@ -1113,7 +1145,7 @@ function importData(txt,opt){opt=opt||{};let o;try{o=JSON.parse(txt)}catch(e){re
  if(o.profile&&typeof o.profile==='object'&&(!S.profile||!keepP)){const p=sanObj(o.profile);if(p.unit!=='lb')p.unit='kg';S.profile=p;S.dirty.profile=1}
  if(o.gear&&typeof o.gear==='object'&&f===1){S.gear=keepP?{...sanObj(o.gear),...S.gear}:sanObj(o.gear);S.dirty.gear=1}
  if(o.routine&&o.routine.days&&typeof o.routine.days==='object'&&(!S.routine||!keepP)){const r=sanObj(o.routine);for(const d of Object.keys(r.days||{}))r.days[d]=(Array.isArray(r.days[d])?r.days[d]:[]).filter(x=>EXM[x]);if(Object.values(r.days).some(a=>a.length)){S.routine=r;S.dirty.routine=1}}
- if(Array.isArray(o.bw)){const L=bwList(),have=new Set(L.map(x=>x[0]));for(const x of o.bw.slice(0,2000))if(Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(+x[1])&&+x[1]>20&&+x[1]<400&&!have.has(x[0]))L.push([x[0],+x[1]]);S.coach.bw=L.sort((a,b)=>a[0].localeCompare(b[0]));S.dirty.coach=1}
+ if(Array.isArray(o.bw)){const L=bwList(),have=new Set(L.map(x=>x[0]));for(const x of o.bw.slice(0,2000))if(Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(+x[1])&&+x[1]>20&&+x[1]<400&&!have.has(x[0]))L.push(Number.isFinite(+x[2])&&+x[2]>=40&&+x[2]<=200?[x[0],+x[1],+x[2]]:[x[0],+x[1]]);S.coach.bw=L.sort((a,b)=>a[0].localeCompare(b[0]));S.dirty.coach=1}
  save('routine');return `${n}개 세션을 가져왔어요${f!==1?` (${bu}→${U()} 무게 변환)`:''}${!keepP?' · 프로필·루틴도 백업 것으로 바꿨어요':''}`}
 /* 백업 암호화(선택): 비밀번호 → PBKDF2-SHA256 31만 회 → AES-GCM 256비트. 비밀번호는 저장하지 않는다 */
 function bkB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
@@ -1519,15 +1551,17 @@ async function shareCard(s){const ws=(s.sets||[]).filter(x=>x.type!=='w');const 
 function badgesHTML(){const c=funStats();const got=BADGES.filter(b=>b[4](c)).length;
  const on=BADGES.filter(b=>b[4](c));return `<details class="sec bdgs"><summary><b>업적 ${got}/${BADGES.length}</b> <span class="muted">${on.length?on.map(b=>b[1]).join(' '):'아직 없어요 · 눌러서 목록 보기'}</span></summary><div class="badges">${BADGES.map(b=>{const on=b[4](c);return `<div class="bdg ${on?'on':''}" title="${esc(b[3])}"><span>${on?b[1]:'🔒'}</span><b>${esc(b[2])}</b><small>${esc(b[3])}</small></div>`}).join('')}</div></details>`}
 function bwList(){return ((S.coach&&S.coach.bw)||[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1])).sort((a,b)=>a[0].localeCompare(b[0]))}
+function waistList(){return bwList().filter(x=>Number.isFinite(x[2])&&x[2]>=40&&x[2]<=200)}
 function bwHTML(){const u=U(),k=u==='lb'?LBF:1,L=bwList();const cur=L.length?L[L.length-1][1]*k:(S.profile&&S.profile.bw)||'';
  let chart='';if(L.length>=2){const pts=L.slice(-30),vs=pts.map(x=>x[1]*k);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<2){hi+=1;lo-=1}const W=320,H=110,X=i=>14+i*(W-28)/(pts.length-1),Y=v=>10+(1-(v-lo)/(hi-lo))*(H-30);
   const d=vs.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');const diff=vs[vs.length-1]-vs[0];
   chart=`<svg viewBox="0 0 ${W} ${H}" class="bwc" role="img" aria-label="체중 변화 그래프"><path d="${d}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>${vs.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="var(--red)"><title>${pts[i][0]} ${num(Math.round(v*10)/10)}${u}</title></circle>`).join('')}<text x="14" y="${H-4}">${pts[0][0].slice(5).replace('-','/')}</text><text x="${W-14}" y="${H-4}" text-anchor="end">${pts[pts.length-1][0].slice(5).replace('-','/')}</text></svg>
   <p class="muted">${pts.length}번 기록 · 처음보다 ${diff>0?'+':''}${num(Math.round(diff*10)/10)}${u}</p>`}
- return `<div class="sec"><h2>체중 기록</h2><form id="bwf" class="row"><input id="bw-in" type="number" inputmode="decimal" step="0.1" min="${u==='lb'?44:20}" max="${u==='lb'?660:300}" value="${esc(cur?Math.round(cur*10)/10:'')}" aria-label="오늘 체중 ${u}" style="max-width:130px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)"><span>${u}</span><button class="btn">오늘 체중 저장</button></form><p class="err" id="bwErr"></p>${L.length&&L[L.length-1][0]===today()?`<p class="muted">✓ 오늘 ${num(Math.round(L[L.length-1][1]*k*10)/10)}${u} 기록됨</p>`:''}${chart||'<p class="muted">두 번 이상 기록하면 변화 그래프가 보여요. 아침 공복에 재면 가장 정확해요.</p>'}</div>`}
+ return `<div class="sec"><h2>체중 기록</h2><form id="bwf" class="row"><input id="bw-in" type="number" inputmode="decimal" step="0.1" min="${u==='lb'?44:20}" max="${u==='lb'?660:300}" value="${esc(cur?Math.round(cur*10)/10:'')}" aria-label="오늘 체중 ${u}" style="max-width:130px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)"><span>${u}</span><input id="wa-in" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="허리 cm" value="${esc((L.length&&L[L.length-1][0]===today()&&L[L.length-1][2])||'')}" aria-label="오늘 허리둘레 cm (선택)" style="max-width:110px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="btn">오늘 기록 저장</button></form>${(()=>{const W=waistList();if(!W.length)return '<p class="muted">허리둘레(선택)는 배꼽 높이에서 숨을 내쉰 뒤 재요. 체중보다 뱃살 변화를 잘 보여 줘요.</p>';const a=W[0],b=W[W.length-1];return `<p class="muted">허리둘레 ${num(b[2])}cm${W.length>1?` · ${esc(a[0].slice(5))}보다 ${b[2]-a[2]>0?'+':''}${num(Math.round((b[2]-a[2])*10)/10)}cm`:''}</p>`})()}<p class="err" id="bwErr"></p>${L.length&&L[L.length-1][0]===today()?`<p class="muted">✓ 오늘 ${num(Math.round(L[L.length-1][1]*k*10)/10)}${u} 기록됨</p>`:''}${chart||'<p class="muted">두 번 이상 기록하면 변화 그래프가 보여요. 아침 공복에 재면 가장 정확해요.</p>'}</div>`}
 document.addEventListener('submit',ev=>{if(ev.target.id!=='bwf')return;ev.preventDefault();const u=U(),v=Number($('#bw-in').value),[lo,hi]=u==='lb'?[44,660]:[20,300];
  if(!Number.isFinite(v)||v<lo||v>hi){$('#bwErr').textContent=`${lo}~${hi}${u} 사이로 넣어 주세요`;return}const kg=Math.round((u==='lb'?v/LBF:v)*100)/100;
- const L=bwList().filter(x=>x[0]!==today());L.push([today(),kg]);S.coach.bw=L.slice(-400);save('coach');S.profile.bw=Math.round(v*10)/10;save('profile');toast('체중을 기록했어요');renderAll()});
+ const wa=$('#wa-in')&&$('#wa-in').value.trim()!==''?Number($('#wa-in').value):null;if(wa!=null&&!(wa>=40&&wa<=200)){$('#bwErr').textContent='허리둘레는 40~200cm 사이로 넣어 주세요';return}
+ const L=bwList().filter(x=>x[0]!==today());L.push(wa!=null?[today(),kg,Math.round(wa*10)/10]:[today(),kg]);S.coach.bw=L.slice(-400);save('coach');S.profile.bw=Math.round(v*10)/10;save('profile');toast('체중을 기록했어요');renderAll()});
 
 /* ================= 맞춤 상담 (트레이너식 인테이크) → 단계 판정 → 맞춤 프로그램 =================
  흐름: 기본 정보(성별·나이·키·체중 → BMI) → 생활·목표 → 안전 질문 → 체력 테스트 → 통증 상세 → 키우고 싶은 부위 → 기구 체크 → 결과·적용
@@ -1915,20 +1949,22 @@ document.addEventListener('click',ev=>{const t=ev.target;if(t.closest('#dlg'))re
 const VIS={
  bwsq:{k:'squat',n:'스쿼트',pairs:[[23,27],[24,28]],down:.84,up:.93,deep:.74,deepMsg:'조금 더 깊게 앉아 보세요',
   place:'휴대폰을 허리 높이에 세우고 2~3m 떨어져 머리부터 발까지 다 보이게 하세요. 앞이나 옆 어느 쪽에서 찍어도 돼요.'},
- lunge:{k:'squat',n:'런지',pairs:[[23,27],[24,28]],down:.86,up:.94,deep:.78,deepMsg:'뒷무릎을 조금 더 내려 보세요',note:'양쪽을 합쳐서 세요',
+ lunge:{k:'squat',n:'런지',side:true,pairs:[[23,27],[24,28]],down:.86,up:.94,deep:.78,deepMsg:'뒷무릎을 조금 더 내려 보세요',note:'양쪽을 합쳐서 세요',
   place:'옆에서 2~3m 떨어져 머리부터 발까지 다 보이게 하세요.'},
- pushup:{k:'push',n:'푸시업',pairs:[[11,15],[12,16]],down:.78,up:.9,deep:.68,deepMsg:'가슴을 조금 더 내려 보세요',line:true,
+ pushup:{k:'push',n:'푸시업',side:true,pairs:[[11,15],[12,16]],down:.78,up:.9,deep:.68,deepMsg:'가슴을 조금 더 내려 보세요',line:true,
   place:'휴대폰을 바닥에 세우고 옆에서 1.5~2m 떨어져 머리부터 발끝까지 보이게 하세요.'},
- wallpu:{k:'push',n:'벽·책상 푸시업',pairs:[[11,15],[12,16]],down:.8,up:.91,deep:.7,deepMsg:'가슴을 조금 더 가까이',
+ wallpu:{k:'push',n:'벽·책상 푸시업',side:true,pairs:[[11,15],[12,16]],down:.8,up:.91,deep:.7,deepMsg:'가슴을 조금 더 가까이',
   place:'옆에서 1.5~2m 떨어져 상체와 팔이 다 보이게 하세요.'}};
 VIS.gobsq={...VIS.bwsq,n:'고블릿 스쿼트'};
 function visCfg(id){return VIS[id]||null}
 const visLmDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function visAngle(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=Math.hypot(...v1)*Math.hypot(...v2);if(!d)return 180;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI}
 /* 반복 세기 상태 기계: 순수 함수라 테스트로 검사한다. frame={t:ms, lm:[{x,y,visibility}] (픽셀 좌표)} */
-function repCounter(cfg){const st={reps:0,phase:'wait',ready:0,base:0,buf:[],r:1,min:1,tDown:0,lineMin:180,last:null,status:'need-body',hist:[]};
+function repCounter(cfg){const st={reps:0,phase:'wait',ready:0,base:0,buf:[],r:1,min:1,tDown:0,lineMin:180,last:null,status:'need-body',hist:[],front:0,view:null};
  const side=lm=>{let best=null,bv=-1;for(const [a,b] of cfg.pairs){const A=lm[a],B=lm[b];if(!A||!B)continue;const v=Math.min(A.visibility??1,B.visibility??1);if(v>bv){bv=v;best=[A,B,a]}}return best&&{A:best[0],B:best[1],vis:bv,left:best[2]%2===1}};
  st.push=f=>{const s=side(f.lm||[]);if(!s||s.vis<.5){st.status='need-body';st.ready=0;return st}
+  /* 옆에서 찍어야 정확한 운동: 어깨 너비가 몸통 길이의 절반을 넘으면 정면으로 본다 (최근 프레임 평균) */
+  if(cfg.side){const l=f.lm,a=l[11],b=l[12],c=l[23],e=l[24];if(a&&b&&c&&e&&Math.min(a.visibility??1,b.visibility??1)>.5){const tor=Math.hypot((a.x+b.x-c.x-e.x)/2,(a.y+b.y-c.y-e.y)/2);if(tor>4){st.front=st.front*.9+(Math.abs(a.x-b.x)/tor>.5?1:0)*.1;st.view=st.front>.6?'front':'side'}}}
   const d=visLmDist(s.A,s.B);if(d<4){st.status='need-body';return st}
   /* 기준 잡기: 0.6초 이상 거의 같은 자세(±6%)로 멈추면 그 거리를 1.0으로 삼는다 (프레임 수가 아니라 시간 기준이라 느린 기기도 같다) */
   if(st.phase==='wait'){st.buf.push([f.t,d]);while(st.buf.length&&f.t-st.buf[0][0]>900)st.buf.shift();
@@ -1996,7 +2032,7 @@ async function visCam(){if(!VS)return;const my=VS;cancelAnimationFrame(my.raf);i
  loop()}
 const VIS_BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function visDraw(lm,W,H){if(!VS)return;const st=VS.ctr;const n=document.getElementById('camN');if(n)n.textContent=visCount();
- const msg={'need-body':'몸 전체가 화면에 보이게 해 주세요','hold-still':'시작 자세로 1초 멈춰 주세요','ready':'기준 잡았어요. 시작!','counting':st.phase==='down'?'내려가는 중…':'올라왔어요'}[st.status]||'';visStatus(msg);
+ const msg={'need-body':'몸 전체가 화면에 보이게 해 주세요','hold-still':'시작 자세로 1초 멈춰 주세요','ready':'기준 잡았어요. 시작!','counting':st.phase==='down'?'내려가는 중…':'올라왔어요'}[st.status]||'';visStatus(msg+(st.view==='front'&&st.status!=='need-body'?' · 옆으로 서면 더 정확해요':''));
  const fb=document.getElementById('camF');if(fb&&st.last){const L=st.last;fb.innerHTML=`<b>${L.n}회</b> · 깊이 ${L.depth}% · ${L.dur}초${L.issues.length?' · '+L.issues.map(esc).join(', '):' · 좋아요 👍'}`}
  const c=document.getElementById('camC');if(!c||!lm||!W)return;if(c.width!==W){c.width=W;c.height=H}const g=c.getContext('2d');g.clearRect(0,0,W,H);
  c.classList.toggle('mir',VS.facing==='user');if(!lm.length)return;
@@ -2084,11 +2120,20 @@ function insightHTML(){const ds=doneSessions();if(ds.length<3)return `<div class
  ${rf.n?`<h3>추천 적합도 (최근 4주)</h3><p>추천 무게 그대로 한 ${rf.used}회 중 목표 횟수 달성 ${rf.hit}회${rf.used?` (${Math.round(rf.hit/rf.used*100)}%)`:''} · 더 무겁게 ${rf.over}회 · 더 가볍게 ${rf.under}회${rf.used<5?' <span class="muted">(5회 미만이라 해석하지 않아요)</span>':''}</p>${rf.note?`<p class="muted">${esc(rf.note)}</p>`:''}`:''}
  ${ca.n?`<p>카메라 횟수: ${ca.n}세트 중 그대로 저장 ${ca.same}세트, 고친 세트 ${ca.fixed}세트${ca.fixed?` (평균 ${num(ca.avgDiff)}회 차이)`:''}</p>`:''}
  ${odd.length?`<p class="muted">입력 실수일 수 있는 기록 (분석에서 뺐어요, 기록은 그대로): ${odd.map(x=>`${esc(x.n)} ${esc(x.date.slice(5))} ${num(x.top)}${u}×${esc(x.reps)}`).join(', ')}</p>`:''}
+ ${swapHTML()}
  ${pl.length?`<h3>정체 후보</h3><p class="muted">최근 3회 추정 1RM이 그 전 최고보다 오르지 않은 운동이에요. 원인은 기록에서 보이는 후보일 뿐이에요.</p><ul>${pl.map(x=>`<li><b>${esc(x.n)}</b> (최근 ${num(Math.round(x.lb))} / 이전 최고 ${num(Math.round(x.pb))}${u}): ${x.why.map(esc).join(' · ')}</li>`).join('')}</ul>`:'<p class="muted">정체 후보 운동이 없어요.</p>'}
  ${deloadOn()?`<div class="card">디로드 주간 진행 중 (~${esc(S.profile.deload.until.slice(5))}) <button class="btn sm" data-deload="off">끝내기</button></div>`
   :dl?`<div class="warnbox"><b>디로드(가볍게 하는 주) 제안</b><ul>${dl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted">7일 동안 무게 -10%, 세트를 약 40% 줄여 회복하는 방법이에요. 필수는 아니에요.</p><button class="btn pri" data-deload="on">다음 7일 디로드 하기</button></div>`
   :S.profile&&!S.profile.hold?`<button class="btn sm" data-deload="on">직접 디로드 주간 시작 (7일)</button>`:''}
  </div>`}
+/* 운동 교체 전후 비교: 최근 12주 안에 바꾼 운동마다, 바꾸기 전 운동의 마지막 추정 1RM과 새 운동의 첫·최근 추정 1RM.
+   서로 다른 운동이라 숫자를 직접 비교하지 않고, 새 운동이 늘고 있는지만 본다 */
+function swapReview(){const R=routine(),out=[];const from=daysAgo(84);for(const x of (Array.isArray(R.swaps)?R.swaps:[]).slice().reverse()){if(!x||x.d<from||!EXM[x.out]||!EXM[x.in]||out.some(y=>y.in===x.in))continue;
+ const o=cleanH(x.out).filter(h=>h.date<=x.d),n=cleanH(x.in).filter(h=>h.date>=x.d),ob=EXM[x.out].mode,nb=EXM[x.in].mode;
+ const nn=EXM[x.in].mode?replay(x.in).hist.filter(h=>h.date>=x.d&&!h.light):n;
+ out.push({d:x.d,o:EXM[x.out].n,n:EXM[x.in].n,before:ob?null:(o.length?o[o.length-1].e1:null),cnt:nn.length,first:nn.length?(nb?nn[0].top:nn[0].e1):null,lastV:nn.length?(nb?nn[nn.length-1].top:nn[nn.length-1].e1):null,body:!!nb})}return out.slice(0,4)}
+function swapHTML(){const L=swapReview();if(!L.length)return'';const u=U();
+ return `<h3>운동 교체 전후</h3><ul>${L.map(x=>`<li><b>${esc(x.o)} → ${esc(x.n)}</b> (${esc(x.d.slice(5))}) · ${x.cnt?`새 운동 ${x.cnt}회: ${x.body?`${x.first}→${x.lastV}회`:`추정 1RM ${num(Math.round(x.first))}→${num(Math.round(x.lastV))}${u}`}${x.cnt>=3?(x.lastV>x.first*1.01?' ▲ 늘고 있어요':' · 아직 그대로예요'):' · 3회 이상 하면 추세를 볼 수 있어요'}`:'아직 새 운동 기록이 없어요'}${x.before?` <span class="muted">(바꾸기 전 ${esc(x.o)} ${num(Math.round(x.before))}${u}, 다른 운동이라 직접 비교는 하지 않아요)</span>`:''}</li>`).join('')}</ul>`}
 
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
