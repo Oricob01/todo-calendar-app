@@ -5,3 +5,7 @@
 
 - 소개: https://oricob01.github.io/todo-calendar-app/
 - 개인정보처리방침: https://oricob01.github.io/todo-calendar-app/privacy.html
+
+## 같은 저장소의 다른 앱
+
+- `fit4/` — 맞춤 헬스 코치 (별도 앱). 설명은 `fit4/README.md`, 개인정보 안내는 `fit4/privacy.html`에 있습니다. 위 할일 캘린더의 개인정보처리방침은 fit4에 적용되지 않습니다.

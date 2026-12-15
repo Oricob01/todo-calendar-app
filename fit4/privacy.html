@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>맞춤 헬스 코치 · 개인정보 처리 안내</title>
+<style>
+body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:720px;margin:0 auto;padding:24px 18px 60px;line-height:1.65;color:#1b1b1f;background:#fafafa}
+h1{font-size:24px}h2{font-size:18px;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{background:#f0f0f3}
+.note{background:#fff4e5;border-left:4px solid #e8590c;padding:10px 14px}
+</style>
+</head>
+<body>
+<h1>맞춤 헬스 코치 (fit4) 개인정보 처리 안내</h1>
+<p>이 문서는 이 폴더(<code>fit4/</code>)의 헬스 코치 앱에만 해당합니다. 같은 저장소의 다른 앱(할 일 캘린더)의 안내와는 별개입니다.</p>
+
+<h2>1. 받는 정보</h2>
+<table>
+<tr><th>항목</th><th>용도</th></tr>
+<tr><td>성별, 나이, 키, 체중, 단위</td><td>시작 무게 추정, 단계 판단, BMI 참고값</td></tr>
+<tr><td>운동 경력, 활동량, 목표, 운동 요일·시간, 장소, 기구</td><td>루틴 구성</td></tr>
+<tr><td>안전 질문 답 (심장 질환, 가슴 통증·어지럼·실신, 수술, 임신, 만성 질환)</td><td>운동 강도 제한, 의사 확인 전 루틴 보류</td></tr>
+<tr><td>통증 부위·정도·양상</td><td>부담이 가는 운동 제외·대체 (진단 아님)</td></tr>
+<tr><td>운동 기록 (무게, 횟수, 여유 횟수, 통증 표시), 체중 기록</td><td>다음 무게 추천, 통계</td></tr>
+</table>
+<p>이름, 전화번호, 이메일, 위치 정보는 받지 않습니다. 카메라와 마이크는 쓰지 않습니다.</p>
+
+<h2>2. 저장 위치</h2>
+<ul>
+<li><b>이 공개 페이지 (GitHub Pages)</b>: 모든 정보는 사용하는 브라우저 안(localStorage)에만 저장됩니다. 서버로 보내지 않으며 페이지 운영자도 볼 수 없습니다.</li>
+<li><b>Claude 앱 안에서 열 때</b>: 사용자의 Claude 계정에 비공개로 저장됩니다.</li>
+<li><b>직접 운영하는 서버판</b>: 그 서버의 계정에 저장됩니다. 비밀번호는 PBKDF2로 암호화하고, 로그인 토큰은 서버에만 보관합니다.</li>
+</ul>
+
+<h2>3. AI 이용</h2>
+<p>이 공개 페이지에는 AI가 연결되어 있지 않습니다. AI 코칭은 Claude 앱 안이나 AI 키가 설정된 서버판에서, 사용자가 켜고 AI 버튼을 누른 경우에만 동작합니다. 그때도 질문에 필요한 운동 기록 요약과 수치(단계·체중·통증 부위 등)만 보내고, 아이디·비밀번호는 보내지 않습니다. AI는 무게를 직접 정하지 않으며, AI가 제안한 루틴 변경은 사용자가 수락해야만 적용됩니다.</p>
+
+<h2>4. 보관과 삭제</h2>
+<ul>
+<li>앱의 "내 정보 → 이 기기 기록 지우기"로 브라우저 안의 기록을 모두 지울 수 있습니다.</li>
+<li>서버판은 "계정 삭제"로 서버의 계정과 기록이 모두 삭제됩니다.</li>
+<li>백업 파일(JSON/CSV)은 사용자가 직접 보관·삭제합니다.</li>
+</ul>
+
+<h2>5. 건강 관련 주의</h2>
+<p class="note">이 앱은 운동 기록과 규칙 기반 추천 도구이며 의료 기기나 진단 도구가 아닙니다. 운동 중 가슴 통증·압박감, 심한 어지럼, 평소보다 훨씬 심한 숨참, 두근거림이 생기면 즉시 멈추고 진료를 받으세요.</p>
+
+<h2>6. 문의</h2>
+<p>저장소의 GitHub 이슈로 문의할 수 있습니다.</p>
+</body>
+</html>
