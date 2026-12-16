@@ -1002,7 +1002,7 @@ function renderToday(){const v=$('#v-today');const s=curSession();const split=s?
  <div class="recq"><span>어젯밤 잠</span><div class="seg c4" role="group" aria-label="수면 시간">${[[5,'≤5시간'],[6,'6시간'],[7,'7시간'],[8,'8시간+']].map(([v,l])=>`<button class="chip" data-sleep="${v}" aria-pressed="${(s||S).sleep===v}">${l}</button>`).join('')}</div></div>
  <div class="recq"><span>근육통</span><div class="seg c3" role="group" aria-label="근육통">${[[0,'없음'],[1,'조금'],[2,'심함']].map(([v,l])=>`<button class="chip" data-sore="${v}" aria-pressed="${(s||S).sore===v}">${l}</button>`).join('')}</div></div>
  ${deloadOn()?`<div class="card" style="margin-top:10px"><b>디로드 주간</b> (~${esc(p.deload.until.slice(5))}) · 무게 -10%, 세트를 약 40% 줄여 회복하는 주예요. <button class="btn sm" data-deload="off">끝내기</button></div>`:lowDay(s)?`<p class="muted">${lowWhy(s).join(', ')}. 추천을 자동으로 바꾸지는 않아요. 원하면 가볍게 하기를 누르세요.</p><button class="btn" data-light="1" aria-pressed="${s?!!s.light:!!S.lightPick}">${(s?s.light:S.lightPick)?'가볍게 하기 켜짐 (-10%)':'가볍게 하기 (-10%)'}</button>`:''}</div>
- <div class="sec"><button class="btn" id="textLog" style="width:100%;margin-bottom:8px">📝 한 운동 글로 한 번에 기록</button>${s?`<button class="btn big red" id="finish">운동 끝내기</button><p class="muted">${window.isSecureContext&&navigator.wakeLock?'운동 중에는 화면이 꺼지지 않게 해 두었어요.':'화면이 꺼지지 않게 하려면 휴대폰의 화면 자동 꺼짐 시간을 늘려 두세요.'}</p>`:`${restDay&&!lastToday?'<button class="btn" id="flexday" style="width:100%;margin-bottom:8px">🧘 쉬는 날 유연성 루틴 (8~10분)</button>':''}<button class="btn big pri" id="startbtn">DAY ${split} 운동 시작</button>${openElsewhere()?`<p><button class="btn pri" id="resume">다른 기기에서 시작한 D${openElsewhere().split} 운동 이어서 하기</button></p>`:''}${lastToday?`<p><button class="btn pri" id="stretchbtn">🧎 마무리 스트레칭 3분</button></p><p><button class="btn" id="reopen">방금 끝낸 D${lastToday.split} 기록 이어서 하기</button></p>`:''}`}</div>
+ <div class="sec"><div class="row" style="gap:6px;margin-bottom:8px"><button class="btn" id="textLog" style="flex:1">📝 글로 한 번에 기록</button><button class="btn" id="cardioLog" style="flex:1">🏃 러닝머신 기록</button></div>${s?`<button class="btn big red" id="finish">운동 끝내기</button><p class="muted">${window.isSecureContext&&navigator.wakeLock?'운동 중에는 화면이 꺼지지 않게 해 두었어요.':'화면이 꺼지지 않게 하려면 휴대폰의 화면 자동 꺼짐 시간을 늘려 두세요.'}</p>`:`${restDay&&!lastToday?'<button class="btn" id="flexday" style="width:100%;margin-bottom:8px">🧘 쉬는 날 유연성 루틴 (8~10분)</button>':''}<button class="btn big pri" id="startbtn">DAY ${split} 운동 시작</button>${openElsewhere()?`<p><button class="btn pri" id="resume">다른 기기에서 시작한 D${openElsewhere().split} 운동 이어서 하기</button></p>`:''}${lastToday?`<p><button class="btn pri" id="stretchbtn">🧎 마무리 스트레칭 3분</button></p><p><button class="btn" id="reopen">방금 끝낸 D${lastToday.split} 기록 이어서 하기</button></p>`:''}`}</div>
  ${challengeHTML()}${recoveryHTML()}
  ${aiReady()?`<div class="ai sec"><h3>AI 코치 한마디</h3><p class="muted">오늘 분할, 지난 기록 요약, 컨디션만 보내요.${aiLeftNote()}</p><button class="btn" id="aiTip">한마디 받기</button><div class="out" id="aiTipOut"></div></div>`:''}`}
 
@@ -1240,7 +1240,7 @@ function renderLog(){const v=$('#v-log');const ds=doneSessions();const now=new D
  ${bwHTML()}
  ${badgesHTML()}
  ${aiReady()?`<div class="ai sec"><h3>AI 주간 리포트</h3><p class="muted">최근 7일 부위별 볼륨, PR, 정체 운동, 출석만 보내요.${aiLeftNote()}</p><button class="btn" id="aiWeek">리포트 받기</button><div class="out" id="aiWeekOut"></div></div>`:''}
- <div class="sec"><h2>세션 목록</h2>${ds.length?`<ul class="hist">${ds.slice().reverse().slice(0,histN).map(s=>{const ws=(s.sets||[]).filter(x=>x.type!=='w');const vol=ws.reduce((a,x)=>a+(x.w||0)*x.r,0);return `<li><details><summary><span><b>${esc(s.date)}</b> · D${esc(s.split)} ${esc(SN(s.split)||'')}</span><span class="muted">${ws.length}세트 · ${Math.round(vol).toLocaleString()}${u}</span></summary><table><tbody>${ws.map(x=>`<tr><td>${esc(EXM[x.ex]?.n||x.ex)}</td><td class="r">${x.w?num(x.w)+u+' × ':''}${esc(x.r)}${EXM[x.ex]?.mode==='time'?'초':'회'}</td><td class="r">${x.rir!=null?'여유 '+esc(x.rir):''}${x.pain?' 통증':''}${x.pr?' PR':''}</td></tr>`).join('')}</tbody></table><p><button class="btn sm" data-dels="${esc(s.id)}">이 세션 삭제</button></p></details></li>`}).join('')}</ul>${ds.length>histN?`<button class="btn" id="histMore" style="width:100%">이전 기록 더 보기 (${ds.length-histN}개 남음)</button>`:''}${ds.length>60?'<p class="muted">최근 60개만 보여요. 전체는 백업 파일에 있어요.</p>':''}`:'<p class="muted">완료한 세션이 없어요.</p>'}</div>`;
+ <div class="sec"><h2>세션 목록</h2>${ds.length?`<ul class="hist">${ds.slice().reverse().slice(0,histN).map(s=>{const ws=(s.sets||[]).filter(x=>x.type!=='w');const vol=ws.reduce((a,x)=>a+(x.w||0)*x.r,0);return `<li><details><summary><span><b>${esc(s.date)}</b> · D${esc(s.split)} ${esc(SN(s.split)||'')}</span><span class="muted">${ws.length}세트 · ${Math.round(vol).toLocaleString()}${u}${(s.cardio||[]).length?' · 🏃':''}</span></summary>${(s.cardio||[]).map(c=>`<p class="muted" style="margin:4px 0">🏃 ${esc(cardioText(c))}</p>`).join('')}<table><tbody>${ws.map(x=>`<tr><td>${esc(EXM[x.ex]?.n||x.ex)}</td><td class="r">${x.w?num(x.w)+u+' × ':''}${esc(x.r)}${EXM[x.ex]?.mode==='time'?'초':'회'}</td><td class="r">${x.rir!=null?'여유 '+esc(x.rir):''}${x.pain?' 통증':''}${x.pr?' PR':''}</td></tr>`).join('')}</tbody></table><p><button class="btn sm" data-dels="${esc(s.id)}">이 세션 삭제</button></p></details></li>`}).join('')}</ul>${ds.length>histN?`<button class="btn" id="histMore" style="width:100%">이전 기록 더 보기 (${ds.length-histN}개 남음)</button>`:''}${ds.length>60?'<p class="muted">최근 60개만 보여요. 전체는 백업 파일에 있어요.</p>':''}`:'<p class="muted">완료한 세션이 없어요.</p>'}</div>`;
  drawChart()}
 let chartRO=null;
 function drawChart(){const el=$('#chart');if(chartRO){chartRO.disconnect();chartRO=null}if(!el||!chartEx)return;
@@ -1347,7 +1347,7 @@ function importData(txt,opt){opt=opt||{};let o;try{o=JSON.parse(txt)}catch(e){re
  let n=0;const list=Array.isArray(o.sessions)?o.sessions:Object.values(o.sessions||{});
  for(const s of list){if(!s||typeof s!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||![1,2,3,4].includes(+s.split)||!Array.isArray(s.sets))continue;
   const sets=s.sets.filter(x=>x&&EXM[x.ex]&&Number.isFinite(+x.r)&&+x.r>0&&+x.r<601&&(+x.w||0)>=0&&(+x.w||0)<=1100).map(x=>({sid:String(x.sid||'x'+rid()).slice(0,30),ex:x.ex,n:+x.n||1,type:x.type==='w'?'w':'s',w:cv(+x.w||0),r:+x.r,rir:x.rir==null?null:Math.min(4,Math.max(0,+x.rir||0)),pain:!!x.pain,pr:x.pr?1:0,t:+x.t||0,u:+x.u||+x.t||0,...(x.src==='cam'?{src:'cam',...(Number.isInteger(x.camN)&&x.camN>0&&x.camN<=600?{camN:x.camN}:{})}:{})}));
-  const sid=String(s.id||rid()).replace(/[^\w-]/g,'').slice(0,40)||rid();S.sessions[sid]={id:sid,date:s.date,split:+s.split,start:+s.start||0,end:+s.end||0,cond:+s.cond||3,light:!!s.light,sets,gone:[],done:true,upd:Date.now(),...([5,6,7,8].includes(s.sleep)?{sleep:s.sleep}:{}),...([0,1,2].includes(s.sore)?{sore:s.sore}:{}),...(s.feel&&typeof s.feel==='object'?{feel:Object.fromEntries(Object.entries(s.feel).filter(([k,v])=>EXM[k]&&['easy','ok','hard'].includes(v)).slice(0,60))}:{})};S.dirty['s:'+sid]=1;n++}
+  const sid=String(s.id||rid()).replace(/[^\w-]/g,'').slice(0,40)||rid();S.sessions[sid]={id:sid,date:s.date,split:+s.split,start:+s.start||0,end:+s.end||0,cond:+s.cond||3,light:!!s.light,sets,gone:[],done:true,upd:Date.now(),...([5,6,7,8].includes(s.sleep)?{sleep:s.sleep}:{}),...([0,1,2].includes(s.sore)?{sore:s.sore}:{}),...(Array.isArray(s.cardio)?{cardio:cleanCardio(s.cardio)}:{}),...(s.feel&&typeof s.feel==='object'?{feel:Object.fromEntries(Object.entries(s.feel).filter(([k,v])=>EXM[k]&&['easy','ok','hard'].includes(v)).slice(0,60))}:{})};S.dirty['s:'+sid]=1;n++}
  if(o.profile&&typeof o.profile==='object'&&(!S.profile||!keepP)){const p=sanObj(o.profile);if(p.unit!=='lb')p.unit='kg';S.profile=p;S.dirty.profile=1}
  if(o.gear&&typeof o.gear==='object'&&f===1){S.gear=keepP?{...sanObj(o.gear),...S.gear}:sanObj(o.gear);S.dirty.gear=1}
  if(o.routine&&o.routine.days&&typeof o.routine.days==='object'&&(!S.routine||!keepP)){const r=sanObj(o.routine);for(const d of Object.keys(r.days||{}))r.days[d]=(Array.isArray(r.days[d])?r.days[d]:[]).filter(x=>EXM[x]);if(Object.values(r.days).some(a=>a.length)){S.routine=r;S.dirty.routine=1}}
@@ -2541,9 +2541,21 @@ function txMatch(t){for(const [re,id] of TXALIAS)if(re.test(t)&&EXM[id])return i
 function txNums(t){const g=(re)=>{const m=t.match(re);return m?+m[1]:null};
  const w=g(/(\d+(?:\.\d+)?)\s*(?:키로그램|키로|킬로|kg|㎏)/i),lb=g(/(\d+(?:\.\d+)?)\s*(?:lb|파운드)/i),r=g(/(\d+)\s*(?:개|번|회|reps?|초)/i),sets=g(/(\d+)\s*세트/);
  return{w:w!=null?{v:w,u:'kg'}:lb!=null?{v:lb,u:'lb'}:null,r,sets,tm:/\d+\s*초/.test(t)}}
+/* 러닝머신·걷기: 속도(km/h)·거리(km)·시간(분), 준비/마무리 구분. 둘 중 둘을 알면 나머지를 계산 */
+const CARDRE=/러닝\s*머신|런닝\s*머신|트레드\s*밀|treadmill|걸었|걷기|걸음|뛰었|달리|조깅|유산소|사이클|자전거/i;
+function parseCardio(t){if(!CARDRE.test(t))return null;const g=re=>{const m=t.match(re);return m?+m[1]:null};
+ let kmh=g(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/i)??g(/속도\s*(\d+(?:\.\d+)?)/);
+ const t2=t.replace(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/gi,' ');const km0=t2.match(/(\d+(?:\.\d+)?)\s*(?:km|㎞|키로|킬로)/i);let km=km0?+km0[1]:null;
+ let min=g(/(\d+(?:\.\d+)?)\s*분/);if(kmh&&km&&!min)min=Math.round(km/kmh*600)/10;else if(kmh&&min&&!km)km=Math.round(kmh*min/60*100)/100;else if(km&&min&&!kmh)kmh=Math.round(km/(min/60)*10)/10;
+ const warmOnly=/워밍업만|준비\s*운동만/.test(t),coolOnly=/마무리만|쿨\s*다운만/.test(t);
+ const cool=coolOnly||(!warmOnly&&/마무리|쿨\s*다운|끝나고|운동\s*후/.test(t)&&!/워밍업|준비/.test(t));
+ const kind=/사이클|자전거/.test(t)?'bike':(/뛰|달리|조깅/.test(t)||(kmh&&kmh>=7.5))?'run':'walk';
+ return{cardio:1,src:t,ph:cool?'cool':'warm',kind,kmh,km,min}}
+const CARDN={walk:'걷기',run:'달리기',bike:'자전거'};
+function cardioText(c){return `${c.ph==='cool'?'마무리':'준비'} ${c.kind==='bike'?'자전거':'러닝머신 '+(CARDN[c.kind]||'걷기')}${c.kmh?` ${num(c.kmh)}km/h`:''}${c.km?` · ${num(c.km)}km`:''}${c.min?` · ${num(c.min)}분`:''}`}
 function parseLog(text){const parts=String(text||'').split(/[,\n，;]|그리고/).map(x=>x.trim()).filter(Boolean);const rows=[];let wait=[];
- for(const p of parts){const id=txMatch(p),nm=txNums(p);const has=nm.r!=null||nm.w!=null;
-  if(!has){wait.push({src:p,id});continue}
+ for(const p of parts){const cd=parseCardio(p);if(cd){rows.push(cd);continue}const id=txMatch(p),nm=txNums(p);const has=nm.r!=null||nm.w!=null;
+  if(!has){if(id)wait.push({src:p,id});continue}
   for(const x of [...wait,{src:p,id}])rows.push({src:x.src,id:x.id,w:nm.w,r:nm.r,sets:Math.min(10,Math.max(1,nm.sets||1))});wait=[]}
  for(const x of wait)rows.push({src:x.src,id:x.id,w:null,r:null,sets:1});return rows}
 function textLogDlg(){const u=U();const opts=sel=>'<option value="">운동 고르기</option>'+Object.values(EXM).slice().sort((a,b)=>a.n.localeCompare(b.n,'ko')).map(e=>`<option value="${esc(e.id)}"${e.id===sel?' selected':''}>${esc(e.n)}</option>`).join('');
@@ -2553,18 +2565,34 @@ function textLogDlg(){const u=U();const opts=sel=>'<option value="">운동 고�
  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:10px"><button class="btn" id="dlgx">닫기</button><button class="btn pri" id="txSave" disabled>기록하기</button></div>`,b=>{
   b.querySelector('#dlgx').onclick=closeDlg;const out=b.querySelector('#txOut'),save=b.querySelector('#txSave');
   b.querySelector('#txParse').onclick=()=>{const rows=parseLog(b.querySelector('#txIn').value);if(!rows.length){out.innerHTML='<p class="muted">나눌 내용이 없어요</p>';save.disabled=true;return}
-   out.innerHTML=`<p class="muted">맞는지 확인하고 틀린 곳은 고쳐 주세요. 무게 단위: ${u}</p>`+rows.map((x,i)=>{const w=x.w?(x.w.u===u?x.w.v:Math.round((u==='lb'?x.w.v*2.2046:x.w.v/2.2046)*10)/10):'';
+   out.innerHTML=`<p class="muted">맞는지 확인하고 틀린 곳은 고쳐 주세요. 무게 단위: ${u}</p>`+rows.map((x,i)=>{if(x.cardio)return cardioRow(x,i);const w=x.w?(x.w.u===u?x.w.v:Math.round((u==='lb'?x.w.v*2.2046:x.w.v/2.2046)*10)/10):'';
     return `<div class="card txrow" data-i="${i}" style="padding:8px;margin:6px 0"><p class="muted" style="margin:0 0 4px">"${esc(x.src)}"</p><label class="sr" for="txE${i}">운동</label><select id="txE${i}" style="width:100%">${opts(x.id)}</select>
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label>무게 <input id="txW${i}" type="number" inputmode="decimal" step="0.5" min="0" value="${w}" style="width:72px"> ${u}</label><label>횟수 <input id="txR${i}" type="number" inputmode="numeric" min="1" max="600" value="${x.r??''}" style="width:60px"></label><label>세트 <input id="txS${i}" type="number" inputmode="numeric" min="1" max="10" value="${x.sets}" style="width:52px"></label></div></div>`}).join('');save.disabled=false};
-  save.onclick=()=>{const rows=[...out.querySelectorAll('.txrow')].map(el=>{const i=el.dataset.i;return{id:b.querySelector('#txE'+i).value,w:+b.querySelector('#txW'+i).value||0,r:+b.querySelector('#txR'+i).value,sets:+b.querySelector('#txS'+i).value}});
+  save.onclick=()=>{const cds=[...out.querySelectorAll('.cdrow')].map(el=>cardioRead(b,el.dataset.i));if(cds.some(x=>!x)){toast('러닝머신은 속도·거리·시간 중 하나 이상을 넣어 주세요');return}
+   const rows=[...out.querySelectorAll('.txrow')].map(el=>{const i=el.dataset.i;return{id:b.querySelector('#txE'+i).value,w:+b.querySelector('#txW'+i).value||0,r:+b.querySelector('#txR'+i).value,sets:+b.querySelector('#txS'+i).value}});
    const bad=rows.filter(x=>!EXM[x.id]||!(x.r>=1&&x.r<=600&&Number.isInteger(x.r))||!(x.sets>=1&&x.sets<=10)||x.w<0||x.w>WMAX());if(bad.length){toast('운동 이름·횟수(1 이상 정수)·세트(1~10)를 확인해 주세요');return}
-   const n=textLogSave(rows);if(n){closeDlg();renderAll();toast(`${n}세트를 오늘 기록에 넣었어요`)}}})}
+   const n=textLogSave(rows,cds);if(n||cds.length){closeDlg();renderAll();toast('오늘 기록에 넣었어요: '+[n?`${n}세트`:'',cds.length?`러닝머신 ${cds.length}건`:''].filter(Boolean).join(' · '))}}})}
 /* 진행 중인 운동이 있으면 거기에 더하고, 없으면 오늘 끝난 운동으로 저장 (그날 루틴과 가장 많이 겹치는 날로) */
-function textLogSave(rows){let s=curSession(),made=false;
+function cardioRow(x,i){return `<div class="card cdrow" data-i="${i}" style="padding:8px;margin:6px 0"><p class="muted" style="margin:0 0 4px">"${esc(x.src||'')}"</p><div class="row" style="gap:6px;flex-wrap:wrap">
+ <label class="sr" for="cdP${i}">준비/마무리</label><select id="cdP${i}"><option value="warm"${x.ph!=='cool'?' selected':''}>준비 (워밍업)</option><option value="cool"${x.ph==='cool'?' selected':''}>마무리</option></select>
+ <label class="sr" for="cdK${i}">종류</label><select id="cdK${i}">${Object.entries(CARDN).map(([k,v])=>`<option value="${k}"${x.kind===k?' selected':''}>${k==='bike'?'자전거':'러닝머신 '+v}</option>`).join('')}</select></div>
+ <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label>속도 <input id="cdS${i}" type="number" inputmode="decimal" step="0.1" min="0" max="30" value="${x.kmh??''}" style="width:64px"> km/h</label><label>거리 <input id="cdD${i}" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="${x.km??''}" style="width:60px"> km</label><label>시간 <input id="cdM${i}" type="number" inputmode="decimal" step="1" min="0" max="300" value="${x.min??''}" style="width:56px"> 분</label></div></div>`}
+function cardioRead(b,i){const v=id=>{const x=+b.querySelector('#'+id+i).value;return Number.isFinite(x)&&x>0?x:null};let kmh=v('cdS'),km=v('cdD'),min=v('cdM');
+ if(kmh>30||km>50||min>300)return null;if(!kmh&&!km&&!min)return null;if(kmh&&km&&!min)min=Math.round(km/kmh*600)/10;else if(kmh&&min&&!km)km=Math.round(kmh*min/60*100)/100;else if(km&&min&&!kmh)kmh=Math.round(km/(min/60)*10)/10;
+ return{id:'c'+rid(),ph:b.querySelector('#cdP'+i).value==='cool'?'cool':'warm',kind:CARDN[b.querySelector('#cdK'+i).value]?b.querySelector('#cdK'+i).value:'walk',kmh,km,min,u:Date.now()}}
+/* 러닝머신만 따로 기록 */
+function cardioDlg(ph){dialog(`<h2>러닝머신·걷기 기록</h2><p class="muted">속도·거리·시간 중 두 가지를 넣으면 나머지는 계산해요.</p><div id="txOut">${cardioRow({ph:ph||'warm',kind:'walk'},0)}</div>
+ <div class="row" style="justify-content:flex-end;gap:6px;margin-top:10px"><button class="btn" id="dlgx">닫기</button><button class="btn pri" id="cdSave">기록하기</button></div>`,b=>{b.querySelector('#dlgx').onclick=closeDlg;
+ b.querySelector('#cdSave').onclick=()=>{const c=cardioRead(b,0);if(!c){toast('속도·거리·시간 중 하나 이상을 넣어 주세요 (속도 30, 거리 50km, 시간 300분까지)');return}textLogSave([],[c]);closeDlg();renderAll();toast(cardioText(c)+' 기록했어요')}})}
+function textLogSave(rows,cds){cds=cds||[];let s=curSession(),made=false;
+ if(!s&&!rows.length){const ds=doneSessions();const last=ds.length?ds[ds.length-1]:null;if(last&&last.date===today())s=last}
  if(!s){const R=routine();let best=nextSplit(),bc=-1;for(const d of DK()){const c=rows.filter(x=>(R.days[d]||[]).includes(x.id)).length;if(c>bc){bc=c;best=d}}s=startSession(best);if(!s)return 0;made=true}
  const now=Date.now();let n=0;for(const x of rows){const e=EXM[x.id];let k=(s.sets||[]).filter(y=>y.ex===x.id&&y.type!=='w').length;
   for(let j=0;j<x.sets;j++)s.sets.push({sid:'x'+rid(),ex:x.id,n:++k,type:'s',w:e.mode?0:x.w,r:x.r,rir:null,pain:false,src:'text',t:now+n,u:now+n}),n++}
+ if(cds.length)s.cardio=[...(s.cardio||[]),...cds].slice(-20);
  if(made){s.done=true;s.end=now;S.active=null}touch(s);if(typeof bump==='function')bump();return n}
+/* 가져오기·동기화용 검사 */
+function cleanCardio(a){const f=(x,mx)=>Number.isFinite(+x)&&+x>0&&+x<=mx?Math.round(+x*100)/100:null;return (Array.isArray(a)?a:[]).filter(c=>c&&typeof c==='object').slice(-20).map(c=>({id:String(c.id||'c'+rid()).replace(/[^\w-]/g,'').slice(0,30),ph:c.ph==='cool'?'cool':'warm',kind:CARDN[c.kind]?c.kind:'walk',kmh:f(c.kmh,30),km:f(c.km,50),min:f(c.min,300),u:+c.u||0})).filter(c=>c.kmh||c.km||c.min)}
 
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
@@ -2619,6 +2647,7 @@ document.addEventListener('click',async ev=>{const t=ev.target;if(t.closest('#dl
   S.profile={...S.profile,where:v};save('profile');pickSplit=null;bump();renderAll();toast(v==='home'?`집 루틴으로 바꿨어요 (맨몸 + 아령 ${num(homeKg())}${U()})`:'헬스장 루틴으로 바꿨어요');return}}
  if(t.id==='homeKgSet'){homeKgDlg();return}
  if(t.id==='textLog'){textLogDlg();return}
+ if(t.id==='cardioLog'){const s=curSession();cardioDlg(s&&(s.sets||[]).some(x=>x.type!=='w')?'cool':'warm');return}
  if(t.id==='rtResume'){const r=rtSaved();if(r)routinePlay(r.kind,r.split,r.i);return}
  if(t.id==='stretchbtn'){const ds=doneSessions();routinePlay('stretch',ds.length?ds[ds.length-1].split:null);return}
  if(t.id==='flexday'){routinePlay('flex');return}
