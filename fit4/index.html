@@ -315,6 +315,10 @@ a.yt{display:inline-block;padding:12px 0}
 .ytplay small{opacity:.75;font-size:12px}.ytic{width:56px;height:56px;border-radius:50%;background:#e1081b;display:grid;place-items:center;font-size:22px;padding-left:4px}
 .ytsteps{padding-left:20px;margin:8px 0}.ytsteps li{margin:4px 0}
 .ytform input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)}
+
+/* 19차: 헬스장/집 전환 */
+.seg.c2{grid-template-columns:1fr 1fr}.placec{padding:10px 12px}.placec .chip{font-size:15px;min-height:46px}
+.linkbtn{background:none;border:0;padding:0 2px;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;min-height:24px}
 </style>
 </head>
 <body>
@@ -475,8 +479,8 @@ let EXM={};
  tier 0 맨몸·가벼운 덤벨 → 1 덤벨 기초 → 2 머신 → 3 케이블·프리웨이트 → 4 바벨까지
  need: 필요한 기구 (공백=모두 필요, |=그중 하나) · rk: 추가 통증 주의 부위 */
 const EXT={latpd:[2,'latpd'],seatrow:[2,'cable|row',['back']],tbar:[3,'tbar'],sapd:[3,'cable'],bbcurl:[4,'bb'],hammer:[0,'db'],bench:[4,'bb bench'],incdb:[1,'db bench'],cpress:[2,'cpress'],pecdeck:[2,'pecdeck'],ropepd:[3,'cable'],ohext:[3,'cable',['neck']],
- hack:[3,'hack',['hip']],lpress:[2,'lpress',['hip']],rdl:[4,'bb'],legext:[2,'legext'],legcurl:[2,'legcurl'],calf:[2,'calf',['ankle']],dbsp:[1,'db bench',['neck']],latraise:[0,'db'],revpec:[2,'pecdeck'],cablecr:[3,'cable'],revcr:[0,'',['back']],plank:[0,''],
- dbrow:[1,'db bench',['back']],cablecurl:[3,'cable'],dbcurl:[0,'db'],pushup:[1,'',['wrist','shoulder']],cablefly:[3,'cable'],gobsq:[1,'db',['back']],lunge:[1,'db',['hip','ankle']],dbrdl:[1,'db'],mshp:[2,'spress',['neck']],cablelat:[3,'cable'],dbrear:[1,'db'],hlr:[3,'pullup',['hip','back']],
+ hack:[3,'hack',['hip']],lpress:[2,'lpress',['hip']],rdl:[4,'bb'],legext:[2,'legext'],legcurl:[2,'legcurl'],calf:[2,'calf',['ankle']],dbsp:[1,'db bench|chair',['neck']],latraise:[0,'db'],revpec:[2,'pecdeck'],cablecr:[3,'cable'],revcr:[0,'',['back']],plank:[0,''],
+ dbrow:[1,'db bench|chair',['back']],cablecurl:[3,'cable'],dbcurl:[0,'db'],pushup:[1,'',['wrist','shoulder']],cablefly:[3,'cable'],gobsq:[1,'db',['back']],lunge:[1,'db',['hip','ankle']],dbrdl:[1,'db'],mshp:[2,'spress',['neck']],cablelat:[3,'cable'],dbrear:[1,'db'],hlr:[3,'pullup',['hip','back']],
  wallpu:[0,''],bwsq:[0,''],gbridge:[0,''],birddog:[0,''],superman:[0,'',['back','neck']],deadbug:[0,''],dbfloor:[0,'db'],stepup:[0,''],bandrow:[0,'band'],dbkick:[0,'db'],wallsit:[0,''],bwcalf:[0,'']};
 for(const e of EX){const m=EXT[e.id]||[2,''];e.tr=m[0];e.need=m[1]?m[1].split(' '):[];if(m[2])e.risk=[...new Set([...(e.risk||[]),...m[2]])]}
 /* 위험 부위 보완 (2차 검토): 그 관절에 부하가 크게 실리는 동작만 표시한다.
@@ -572,6 +576,9 @@ const MOVEP={
  s_tri:{ft:'양반다리로 앉기',bd:'허리 세우고 갈비뼈 내리기',ar:'늘리는 팔꿈치가 천장을 향하게, 손은 등 뒤 날개뼈 사이로',hd:'반대 손으로 팔꿈치를 잡기',ey:'정면 (머리를 숙이지 않기)'},
  m_angel:{ft:'무릎을 세우고 발은 골반너비',bd:'허리를 바닥에 붙이고 갈비뼈 내리기',ar:'W: 팔꿈치 약 90도, 바닥에 붙인 채 / Y: 머리 위로 비스듬히',hd:'손등을 바닥에',fg:'펴기',ey:'천장'},
  m_thread:{kn:'네발 기기, 무릎은 골반 아래',ar:'받치는 팔은 어깨 아래 곧게, 넣는 팔은 손등을 바닥에 대고 반대편으로 미끄러뜨리기',hd:'받치는 손은 손바닥 전체',ey:'넣는 손을 따라 고개를 돌리기'},
+ m_lyham:{ft:'든 다리 발끝은 몸 쪽으로 당기기, 바닥 발은 무릎 세워 바닥에',kn:'든 다리 무릎은 거의 펴서 (살짝 굽혀도 OK)',bd:'허리·엉덩이·머리를 바닥에',ar:'두 손으로 허벅지 뒤나 종아리를 감싸기',hd:'깍지 또는 수건 양 끝',ey:'천장'},
+ m_lyquad:{ft:'잡은 발 뒤꿈치를 엉덩이 쪽으로',kn:'위 무릎은 아래 무릎과 나란히, 아래 무릎은 편하게 굽히기',bd:'옆으로 누워 골반을 살짝 앞으로',ar:'아래팔은 머리 받침, 위 팔로 발목 잡기',hd:'발목이나 발등, 안 닿으면 수건',ey:'정면'},
+ m_twist:{ft:'세운 발은 반대 무릎 바깥 바닥에',kn:'세운 무릎은 천장 쪽, 편 다리는 바닥에',bd:'허리를 세우고 가슴부터 돌리기',ar:'한 팔은 세운 무릎 바깥, 다른 팔은 엉덩이 뒤 바닥',hd:'뒤쪽 손은 손끝으로 바닥 짚기',ey:'돌린 쪽 어깨 너머'},
  m_knee:{ft:'뻗은 다리는 발끝을 천장으로',kn:'당기는 무릎을 가슴 쪽으로',bd:'허리와 머리를 바닥에',ar:'두 손으로 정강이나 무릎 아래를 감싸기',hd:'깍지',ey:'천장'},
  m_seatham:{ft:'뻗은 다리 발끝을 몸 쪽으로 당기기, 반대 발바닥은 뻗은 다리 허벅지 안쪽에',kn:'뻗은 무릎은 살짝 굽혀도 괜찮아요',bd:'허리를 편 채 배꼽을 허벅지 쪽으로',ar:'뻗은 다리 쪽으로 길게',hd:'정강이나 발목, 닿으면 발끝',ey:'발끝 쪽'},
  m_butterfly:{ft:'발바닥끼리 붙이고 뒤꿈치를 몸 쪽으로 (편한 만큼)',kn:'바깥으로 열어 바닥 쪽으로 (누르지 않기)',bd:'허리를 세우고 앞으로 살짝 숙이기',ar:'팔꿈치를 무릎 안쪽에 가볍게',hd:'두 손으로 발을 감싸기',ey:'정면 아래'},
@@ -607,8 +614,18 @@ rebuildEX();
 function subsOf(e){const own=(e.sub||[]).filter(id=>EXM[id]);if(own.length)return own;return Object.values(EXM).filter(x=>x.id!==e.id&&!x.c&&x.p[0]===e.p[0]).slice(0,4).map(x=>x.id)}
 
 /* 루틴: days {1..n}, n(2~4일 순환), names(날 이름), kinds(날 종류: full/upper/lower/push/pull/legs/s1~s4) */
-function routine(){if(!S.routine||!S.routine.days)S.routine={days:JSON.parse(JSON.stringify(DEF_DAYS)),dose:{}};const R=S.routine;const n=Math.min(4,Math.max(1,+R.n||4));
- for(let d=1;d<=n;d++){R.days[d]=(R.days[d]||[]).filter(id=>EXM[id]);if(!R.days[d].length)R.days[d]=(n===4&&!R.names?DEF_DAYS[d]:['deadbug']).slice()}for(const k of Object.keys(R.days))if(+k>n||+k<1)delete R.days[k];R.dose=R.dose||{};return R}
+/* 19차: 헬스장 / 집 두 가지 루틴. 헬스장 루틴은 S.routine, 집 루틴은 S.routine.home (같은 문서라 저장·백업·동기화 그대로) */
+const HOMEEQ=['db','chair'];
+function where(){const p=S.profile||{};return p.where==='home'||p.where==='gym'?p.where:(p.place==='home'?'home':'gym')}
+function isHome(){return where()==='home'}
+/* 집 아령 무게 (기본 6kg). 이보다 무겁게 추천하지 않고 횟수·템포로 강도를 올린다 */
+function homeKg(){const p=S.profile||{};const kg=+p.homeKg>0?Math.min(40,+p.homeKg):6;return U()==='lb'?Math.round(kg*2.2046):kg}
+function normR(R,gym){R.days=R.days&&typeof R.days==='object'?R.days:{};const n=Math.min(4,Math.max(1,+R.n||(gym?4:Object.keys(R.days).length||3)));
+ for(let d=1;d<=n;d++){R.days[d]=(Array.isArray(R.days[d])?R.days[d]:[]).filter(id=>EXM[id]);if(!R.days[d].length)R.days[d]=(gym&&n===4&&!R.names?DEF_DAYS[d]:['deadbug']).slice()}for(const k of Object.keys(R.days))if(+k>n||+k<1)delete R.days[k];R.dose=R.dose||{};return R}
+function homeRoutine(){const p=S.profile||{};try{if(typeof buildProgram==='function'&&S.profile){const P=buildProgram({...p,place:'home',eqp:HOMEEQ});const names={};for(const d of Object.keys(P.names))names[d]='집 · '+P.names[d];return{days:P.days,dose:P.dose,n:Object.keys(P.days).length,names,kinds:P.kinds,type:P.type,auto:1}}}catch(e){}
+ return{days:{1:['bwsq','pushup','dbrow','gbridge','plank'],2:['lunge','dbfloor','dbrear','dbcurl','deadbug'],3:['gobsq','wallpu','latraise','dbrdl','birddog']},dose:{},n:3,names:{1:'집 A',2:'집 B',3:'집 C'},kinds:{1:'full',2:'full',3:'full'},auto:1}}
+function routine(){if(!S.routine||!S.routine.days)S.routine={days:JSON.parse(JSON.stringify(DEF_DAYS)),dose:{}};const G=normR(S.routine,true);if(!isHome())return G;
+ if(!G.home||typeof G.home!=='object'||!G.home.days)G.home=homeRoutine();return normR(G.home,false)}
 function DK(){const n=Math.min(4,Math.max(1,+routine().n||4));return Array.from({length:n},(_,i)=>i+1)}
 function SN(d){const R=routine();return (R.names&&R.names[d])||(R.names?'DAY '+d:SPLIT[d])||('DAY '+d)}
 /* 루틴 요약: 분할 이름 · 하루 종목 수 · 세트 범위 */
@@ -661,10 +678,10 @@ function startW(e){const i=startInfo(e);return i?i.w:null}
 
 /* ================= 기록 재생 → 추천 (단계 B, C, E, F) ================= */
 function doneSessions(){return Object.values(S.sessions).filter(s=>s&&s.done).sort((a,b)=>(a.date+String(a.start||0).padStart(14,'0')).localeCompare(b.date+String(b.start||0).padStart(14,'0')))}
-function replay(id){const k=id;if(RC[k])return RC[k];
+function replay(id){const H=isHome(),k=id+(H?'|h':'');if(RC[k])return RC[k];
  const e=EXM[id],dose=doseOf(id);let st=null;const hist=[];let best={w:0,e1:0,vol:0};
  if(!e)return RC[k]={st:null,hist,best};
- for(const s of doneSessions()){const ws=(s.sets||[]).filter(x=>x.ex===id&&x.type!=='w');if(!ws.length)continue;
+ for(const s of doneSessions()){if(!H&&s.where==='home'&&!e.mode)continue;const ws=(s.sets||[]).filter(x=>x.ex===id&&x.type!=='w');if(!ws.length)continue;
   const pain=ws.some(x=>x.pain);
   if(e.mode){const vals=ws.map(x=>x.r);if(!st)st={tgt:e.tgt,lvl:e.lvl0||0};const lvl0=st.lvl;const stepV=e.mode==='time'?10:5;
    const fl=(s.feel||{})[id];const bump=(k,why)=>{if(st.tgt+k<=e.cap){st.tgt+=k;st.reason=why}else if(st.lvl<e.vars.length-1){st.lvl++;st.tgt=e.tgt;st.reason='목표 달성, 한 단계 어려운 방법으로'}else{st.tgt=e.cap;st.reason='최고 단계 유지 중'}};
@@ -704,7 +721,11 @@ function replay(id){const k=id;if(RC[k])return RC[k];
   best={w:Math.max(best.w,top),e1:Math.max(best.e1,be1),vol:Math.max(best.vol,vol)}}
  return RC[k]={st,hist,best}}
 function forceUp(e,w){const up=nextUp(e,w);return up.blocked?Math.round((w+up.inc)*100)/100:up.w}
-function recommend(id){const e=EXM[id],dose=doseOf(id),{st,hist,best}=replay(id);const act=S.active&&S.sessions[S.active];const light=act&&act.light;
+/* 19차: 집 모드에서는 아령 무게(기본 6kg)를 넘겨 추천하지 않는다. 대신 횟수 상한을 20회로 올리고 천천히 내리기로 강도를 높인다 */
+function homeDb(e){return isHome()&&e&&e.eq==='dumbbell'}
+function recommend(id){const r=recommend0(id),e=EXM[id];if(!homeDb(e)||r.body)return r;const c=homeKg();
+ if(r.w==null||r.w>c){r.w=c;r.capped=1;r.max=Math.max(r.max||12,20);r.reason=`집 아령 ${num(c)}${U()} 기준이에요. 더 무거운 무게 대신 횟수(최대 20회)와 3초 천천히 내리기로 강도를 올려요`+(r.reason?' · '+r.reason:'')}return r}
+function recommend0(id){const e=EXM[id],dose=doseOf(id),{st,hist,best}=replay(id);const act=S.active&&S.sessions[S.active];const light=act&&act.light;
  const dl=deloadOn(),sets=dl?dlSets(dose.sets):dose.sets;
  if(e.mode){const tgt=st?st.tgt:e.tgt,lvl=st?st.lvl:(e.lvl0||0);return{body:true,tgt,lvl,vname:e.vars[lvl],sets,dl,reason:st?st.reason:'처음이라 기본 목표로 시작해요',hist,best,unit:e.mode==='time'?'초':'회'}}
  if(!st){const si=startInfo(e),w=si?si.w:null;return{explore:true,w,min:dose.min,max:dose.max,sets,dl,hist,best,reason:w==null?(S.profile&&S.profile.bw?'추정 기준이 없어요. 가벼운 무게로 시작해서 12회가 쉬우면 올리세요':'체중을 넣지 않아 추정이 어려워요. 가벼운 무게로 시작, 12회가 쉬우면 올리세요'):'첫 수행이라 탐색 세션이에요. '+(si.ref?`비슷한 운동(${si.ref.n}) 기준으로 `:'체중 기준으로 ')+(si.cal?`추정하고, 내 다른 운동 기록 ${si.cal.n}개로 보정했어요 (x${Math.round(si.cal.f*100)/100})`:'보수적으로 추정했어요')}}
@@ -714,7 +735,8 @@ function recommend(id){const e=EXM[id],dose=doseOf(id),{st,hist,best}=replay(id)
  const H=hist.filter(x=>!x.light&&x.top>0),lastTop=H.length?H[H.length-1].top:0,bw=boundW(e,w,lastTop,H.length>1?Math.min(...H.slice(0,-1).map(x=>x.top)):0);if(bw.w!==w){w=bw.w;reason=bw.why+' · '+reason}
  return{w,min:dose.min,max:st.ext?15:dose.max,focus:st.focus,sets,dl,reason,pain:st.pain,hist,best,last:st.last}}
 /* 단계 B: 탐색 중 다음 세트 무게. 무게 단계가 커서 반올림하면 그대로일 때도 한 단계는 올린다 */
-function exploreNext(e,prev,dose){if(!prev||!prev.w)return prev?prev.w:null;const {w,r,rir}=prev;const mn=dose?dose.min:10,mx=dose?dose.max:12;
+function exploreNext(e,prev,dose){const x=exploreNext0(e,prev,dose);return homeDb(e)&&x!=null?Math.min(x,homeKg()):x}
+function exploreNext0(e,prev,dose){if(!prev||!prev.w)return prev?prev.w:null;const {w,r,rir}=prev;const mn=dose?dose.min:10,mx=dose?dose.max:12;
  /* 강제로 한 단계 올릴 때 그 무게로 최소 횟수를 못 할 것 같으면 그대로 */
  const up=x=>{if(x>w)return x;const f=forceUp(e,w);return 30*(e1(w,r,rir??1)/f-1)>=mn-4||(r>=mx+3&&(rir??0)>=4)?f:w};
  if(r>=mx+3)return up(floorTo(e,w*1.2));
@@ -920,11 +942,11 @@ function lowWhy(s){const o=s||S,w=[];if(o.cond<=2)w.push('컨디션이 낮아요
 function lowDay(s){return lowWhy(s).length>0}
 function holdBlocked(){const p=S.profile;if(p&&p.hold){toast('의사 확인 전이라 운동 기록을 막아 두었어요. 오늘 화면의 안내를 확인하세요');return true}return false}
 function startSession(split){if(holdBlocked())return null;if(curSession())return curSession();const id=today()+'-d'+split+'-'+rid().slice(-5);
- S.sessions[id]={id,date:today(),split,start:Date.now(),end:null,cond:S.cond,sleep:S.sleep,sore:S.sore,light:deloadOn()||(lowDay()&&!!S.lightPick),sets:[],gone:[],done:false,upd:Date.now()};S.active=id;save('s:'+id);tryWake();return S.sessions[id]}
+ S.sessions[id]={id,date:today(),where:where(),split,start:Date.now(),end:null,cond:S.cond,sleep:S.sleep,sore:S.sore,light:deloadOn()||(lowDay()&&!!S.lightPick),sets:[],gone:[],done:false,upd:Date.now()};S.active=id;save('s:'+id);tryWake();return S.sessions[id]}
 function touch(s){s.upd=Date.now();save('s:'+s.id)}
 let wake=null;async function tryWake(){try{if(navigator.wakeLock&&window.isSecureContext)wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curSession()&&!wake)tryWake()});
-function nextSplit(){const ds=doneSessions();if(!ds.length){const p=S.profile;const days=(p&&p.days)||[1,2,4,5];const plan=weekdayPlan();return plan[new Date().getDay()]||1}const n=DK().length;return (ds[ds.length-1].split%n)+1}
+function nextSplit(){const ds=doneSessions().filter(s=>(s.where==='home')===isHome());if(!ds.length){const p=S.profile;const days=(p&&p.days)||[1,2,4,5];const plan=weekdayPlan();return plan[new Date().getDay()]||1}const n=DK().length;return (ds[ds.length-1].split%n)+1}
 function weekdayPlan(){const p=S.profile||{};const all=(p.days||[1,2,4,5]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7));const m={};const n=DK().length;
  /* 상담을 받았으면 단계별 권장 횟수만큼만 (고른 요일 중 고르게 띄워서) */
  const k=p.tier!=null&&typeof trainN==='function'?trainN(p,p.tier):all.length;const days=k>=all.length?all:Array.from({length:k},(_,i)=>all[k>1?Math.round(i*(all.length-1)/(k-1)):0]);
@@ -946,6 +968,7 @@ function renderToday(){const v=$('#v-today');const s=curSession();const split=s?
  <button class="btn pri big" id="asmGo">맞춤 상담 다시 하기</button><button class="btn" id="flexday" style="width:100%;margin-top:8px">🧘 가벼운 유연성 루틴 (증상이 없을 때만)</button>${s?'<button class="btn red" id="finish" style="width:100%;margin-top:8px">진행 중이던 운동 끝내기 (지금까지 기록만 저장)</button>':''}</div>`;return}
  const restDay=!plan[now.getDay()]&&!s;const lastToday=!s&&ds0.length&&ds0[ds0.length-1].date===today()?ds0[ds0.length-1]:null;const U0=U();
  v.innerHTML=`<p class="muted" style="margin:4px 0 0">${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일 · ${s?'운동 중':lastToday?'오늘 운동 완료':restDay?'오늘은 쉬는 날이지만 해도 괜찮아요':'오늘은 운동하는 날'}</p>
+ ${S.profile?placeHTML():''}
  ${!s||!(s.sets||[]).length?warmCardHTML(split,lastToday):''}
  ${heroHTML()}${progHTML()}${tipHTML()}
  <div class="week" aria-label="이번 주">${week}</div>
@@ -969,17 +992,23 @@ function renderToday(){const v=$('#v-today');const s=curSession();const split=s?
  ${aiReady()?`<div class="ai sec"><h3>AI 코치 한마디</h3><p class="muted">오늘 분할, 지난 기록 요약, 컨디션만 보내요.${aiLeftNote()}</p><button class="btn" id="aiTip">한마디 받기</button><div class="out" id="aiTipOut"></div></div>`:''}`}
 
 
+/* 19차: 헬스장 / 집 전환 (운동 중에는 잠금) */
+function placeHTML(){const h=isHome(),s=curSession();return `<div class="card sec placec"><div class="seg c2" role="group" aria-label="운동 장소"><button type="button" class="chip" data-where="gym" aria-pressed="${!h}">🏋️ 헬스장</button><button type="button" class="chip" data-where="home" aria-pressed="${h}">🏠 집</button></div>
+ <p class="muted" style="margin:6px 0 0">${h?`맨몸 운동 + 아령 <b>${num(homeKg())}${U()}</b> 하나로 하는 집 루틴이에요. <button type="button" class="linkbtn" id="homeKgSet">아령 무게 바꾸기</button>`:'덤벨·벤치·머신·러닝머신 같은 기구 위주의 헬스장 루틴이에요.'}${s?' · 운동 중에는 장소를 바꿀 수 없어요':''}</p></div>`}
+function homeKgDlg(){const p=S.profile||{};dialog(`<h2>집 아령 무게</h2><p class="muted">한 손에 드는 아령 무게예요. 이보다 무겁게 추천하지 않고, 가벼워지면 횟수와 천천히 내리기로 강도를 올려요.</p>
+ <form id="hkForm" class="row"><label class="sr" for="hkIn">아령 무게 (kg)</label><input id="hkIn" type="number" inputmode="decimal" min="1" max="40" step="0.5" value="${+p.homeKg>0?+p.homeKg:6}" style="max-width:120px"> <span>kg</span><button class="btn pri" type="submit">저장</button><button class="btn" type="button" id="dlgx">닫기</button></form>`,b=>{b.querySelector('#dlgx').onclick=closeDlg;
+ b.querySelector('#hkForm').onsubmit=ev=>{ev.preventDefault();const v=+b.querySelector('#hkIn').value;if(!(v>=1&&v<=40)){toast('1~40kg 사이로 넣어 주세요');return}S.profile={...S.profile,homeKg:Math.round(v*2)/2};save('profile');closeDlg();renderAll();toast(`집 아령 ${num(S.profile.homeKg)}kg으로 맞췄어요`)}})}
 /* 홈 맨 위: 준비 스트레칭 (러닝 → 매트) */
 function warmCardHTML(split,lastToday){if(lastToday)return'';const L=moveList('warm',split),sec=L.reduce((a,x)=>a+x[1],0);const done=(S.coach.fun||{}).lastWarm===today();
  if(done)return `<div class="card sec warmc done"><b>✓ 준비 스트레칭 완료</b> <button class="btn sm" id="warmup">다시 하기</button></div>`;
  const names=[...new Set(L.map(x=>MOVE[x[0]].n.replace(/ \(.*\)$/,'')))];
  return `<div class="card sec warmc"><div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="tag">먼저</span> 준비 스트레칭</h2><span class="muted">매트 약 ${Math.max(1,Math.round(sec/60))}분</span></div>
- <p class="muted" style="margin:6px 0">러닝 5~10분으로 몸을 데운 뒤, 매트에서 앉거나 누워서 해요.</p><p style="margin:0 0 10px">${names.map(n=>esc(n)).join(' · ')}</p>
- <button class="btn pri" id="warmup" style="width:100%">🧘 준비 스트레칭 시작 (따라하기)</button></div>`}
+ <p class="muted" style="margin:6px 0">${isHome()?'제자리 걷기 3~5분으로 몸을 데운 뒤':'러닝 5~10분으로 몸을 데운 뒤'}, 매트에서 앉거나 누워서만 해요.</p><p style="margin:0 0 10px">${names.map(n=>esc(n)).join(' · ')}</p>
+ ${(()=>{const r=rtSaved();return r&&r.kind==='warm'?`<button class="btn pri" id="rtResume" style="width:100%;margin-bottom:6px">▶ 이어서 하기 (${r.i+1}/${r.n}번째 동작부터)</button><button class="btn" id="warmup" style="width:100%">처음부터 다시</button>`:'<button class="btn pri" id="warmup" style="width:100%">🧘 준비 스트레칭 시작 (따라하기)</button>'})()}</div>`}
 
 /* ================= 운동 상세 ================= */
 let cur=null,pend={};
-function openEx(id){if(!EXM[id])return;cur={id};pend={};renderSheet();const sh=$('#sheet');sh.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden';sh.querySelector('button').focus()}
+function openEx(id){if(!EXM[id])return;cur={id};pend={};renderSheet();const sh=$('#sheet');sh.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden';sh.querySelector('button').focus();markAt()}
 function closeSheet(){if(AP&&AP.fol)followEnd(false);AP=null;$('#sheet').hidden=true;document.body.style.overflow='';cur=null;renderAll()}
 function exSets(id){const s=curSession();return s?(s.sets||[]).map((x,i)=>({...x,idx:i})).filter(x=>x.ex===id&&x.type!=='w'):[]}
 function warmDone(id){const s=curSession();return !!(s&&(s.sets||[]).some(x=>x.ex===id&&x.type==='w'))}
@@ -1608,6 +1637,9 @@ Object.assign(MOVE,{
  m_knee:{n:'누워서 무릎 가슴으로 당기기',hold:1,kf:[{hip:[124,157],t:-90,h:[110,124],ep:'up',f:[128,128],kp:q=>-q[0],f2:[194,163],kp2:'up'},{hip:[124,157],t:-90,h:[108,122],ep:'up',f:[126,126],kp:q=>-q[0],f2:[194,163],kp2:'up'}],c:'한쪽 무릎을 두 손으로 가슴 쪽으로',e:'허리와 머리는 바닥에 붙인 채',w:['',''],p:['glutes','lowerback'],s:['hams'],bk:()=>X.pad([30,166],[200,166],5)},
  m_seatham:{n:'앉아서 햄스트링 늘리기',hold:1,kf:[{hip:[90,158],t:28,h:[140,150],f:[158,164],kp:'up',f2:[122,164],kp2:'up'},{hip:[90,158],t:40,h:[150,156],f:[158,164],kp:'up',f2:[122,164],kp2:'up'}],c:'허리를 편 채 뻗은 다리 쪽으로 숙이기',e:'허벅지 뒤가 당기는 만큼만',w:['',''],p:['hams'],s:['calves','lowerback'],bk:()=>X.pad([30,166],[196,166],5)},
  m_butterfly:{n:'나비 자세 (허벅지 안쪽)',hold:1,kf:[{fv:1,hy:151,fw:10,fy:163,ls:.86,h:[-14,42]},{fv:1,hy:152,fw:10,fy:163,ls:.86,h:[-14,44]}],c:'발바닥을 붙이고 무릎을 바닥 쪽으로 열기',e:'허리를 편 채 숨을 길게',w:['',''],p:['glutes'],s:['hams'],bk:()=>X.pad([40,166],[200,166],5)},
+ m_lyham:{n:'누워서 햄스트링 늘리기',hold:1,kf:[{hip:[124,157],t:-90,h:[133,112],ep:'up',f:[139,88],kp:'up',f2:[194,163],kp2:'up'},{hip:[124,157],t:-90,h:[131,110],ep:'up',f:[135,87],kp:'up',f2:[194,163],kp2:'up'}],c:'한쪽 다리를 천장으로 들고 두 손으로 허벅지 뒤를 잡기',e:'허벅지 뒤가 당기는 만큼만',w:['',''],p:['hams'],s:['calves'],bk:()=>X.pad([30,166],[200,166],5)},
+ m_lyquad:{n:'옆으로 누워 허벅지 앞 늘리기',hold:1,kf:[{hip:[124,157],t:-90,h:[118,148],ep:'up',f:[124,146],kp:'up',f2:[194,163],kp2:'up'},{hip:[124,157],t:-90,h:[116,147],ep:'up',f:[122,145],kp:'up',f2:[194,163],kp2:'up'}],c:'위쪽 발목을 잡아 뒤꿈치를 엉덩이 쪽으로',e:'무릎은 아래 무릎과 나란히',w:['',''],p:['quads'],s:['abs'],bk:()=>X.pad([30,166],[200,166],5)},
+ m_twist:{n:'앉아서 몸통 비틀기',hold:1,kf:[{fv:1,...SIT,h:[30,30],h2:[-44,34]},{fv:1,...SIT,h:[32,30],h2:[-46,34]}],c:'한 손은 반대 무릎, 다른 손은 엉덩이 뒤 바닥에 두고 몸통 돌리기',e:'허리를 세운 채 숨을 길게',w:['',''],p:['oblique'],s:['lowerback','midback'],bk:()=>X.pad([20,166],[200,166],5)},
  m_cobra:{n:'엎드려 가슴 들기 (스핑크스)',kf:[{hip:[106,158],t:80,h:[152,163],ep:'down',f:[39,162],kp:'up'},{hip:[106,158],t:61.4,h:[170,163],ep:'down',f:[39,162],kp:'up'}],c:'골반은 바닥에 두고 아래팔로 밀어 가슴 들기',e:'천천히 내리기',w:['',''],p:['abs'],s:['lowerback'],bk:()=>X.pad([20,166],[200,166],5)}});
 /* 자세한 방법: how(단계), br(호흡), tip(주의), sd(좌우 따로), rk(이 부위가 아프면 뺌), imp(충격 동작) */
 const MOVEH={
@@ -1635,21 +1667,25 @@ const MOVEH={
  m_knee:{how:['매트에 누워 두 다리를 편다','한쪽 무릎을 굽혀 두 손으로 정강이 아래를 감싸 가슴 쪽으로 당긴다','반대 다리는 바닥에 편 채, 엉덩이와 허리 아래가 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'무릎 앞이 아프면 허벅지 뒤를 잡고 당겨요',sd:1,rk:['hip']},
  m_seatham:{how:['매트에 앉아 한 다리를 앞으로 펴고 반대 발바닥은 뻗은 다리 허벅지 안쪽에 댄다','뻗은 다리의 발끝을 몸 쪽으로 당긴다','허리를 편 채 배꼽을 허벅지 쪽으로 숙여 허벅지 뒤가 당기면 버틴다'],br:'내쉴 때 조금 더 숙인다',tip:'등을 둥글게 말아 손을 발끝에 대려고 하지 마세요. 무릎은 살짝 굽혀도 돼요',sd:1,rk:['back']},
  m_butterfly:{how:['매트에 앉아 발바닥끼리 붙이고 뒤꿈치를 편한 만큼 몸 쪽으로','두 손으로 발을 감싸고 허리를 세운다','무릎을 바닥 쪽으로 열고, 더 늘리려면 허리를 편 채 살짝 숙인다'],br:'숨을 길게 내쉬며 무릎을 내려놓는다',tip:'손으로 무릎을 누르지 않아요',rk:['hip','knee']},
+ m_lyham:{how:['매트에 누워 한쪽 무릎을 세운다 (편하면 다리를 펴도 돼요)','다른 다리를 천장 쪽으로 들고 두 손으로 허벅지 뒤(또는 수건으로 발바닥)를 잡는다','무릎을 편 채 다리를 몸 쪽으로 천천히 당겨 허벅지 뒤가 당기면 버틴다'],br:'내쉴 때 조금 더 당긴다',tip:'허리·머리는 바닥에 붙인 채. 무릎은 살짝 굽혀도 돼요',sd:1,rk:['back']},
+ m_lyquad:{how:['매트에 옆으로 누워 아래팔로 머리를 받친다','위쪽 무릎을 굽혀 같은 쪽 손으로 발목(또는 수건)을 잡는다','뒤꿈치를 엉덩이 쪽으로 당기고 골반을 살짝 앞으로 밀어 허벅지 앞이 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'무릎끼리 나란히, 허리를 꺾지 않아요. 서서 하거나 무릎 꿇는 자세 없이 허벅지 앞을 늘릴 수 있어요',sd:1,rk:['knee']},
+ m_twist:{how:['매트에 다리를 펴고 앉아 한쪽 무릎을 세워 반대 다리 바깥에 발을 둔다','세운 무릎 반대쪽 팔꿈치(또는 손)를 무릎 바깥에 대고, 다른 손은 엉덩이 뒤 바닥을 짚는다','허리를 세운 채 세운 무릎 쪽으로 몸통을 천천히 돌려 버틴다'],br:'들이마시며 허리를 세우고 내쉬며 조금 더 돌린다',tip:'목만 돌리지 말고 가슴부터 돌려요. 허리가 아프면 범위를 줄여요',sd:1,rk:['back']},
  m_cobra:{how:['매트에 엎드려 팔꿈치를 어깨 아래에 둔다','골반과 다리는 바닥에 둔 채 아래팔로 밀어 가슴을 든다','2초 머문 뒤 천천히 내린다'],br:'들 때 내쉬고 내릴 때 들이마신다',tip:'허리가 찌릿하면 높이를 낮추거나 빼요. 오래 앉아 굽은 몸을 펴 줘요',rk:['back']},
  s_glute:{how:['누워서 무릎을 세운다','한 발목을 반대 무릎 위에 올려 숫자 4 모양을 만든다','아래 다리 허벅지를 가슴 쪽으로 당겨 엉덩이 바깥이 늘어나면 버틴다'],br:'편하게 길게 쉰다',tip:'무릎 안쪽이 아프면 당기는 힘을 줄여요',sd:1,rk:['hip']}};
 for(const [k,v] of Object.entries(MOVEH))if(MOVE[k])Object.assign(MOVE[k],v);
 /* 분할별 준비 운동 (몸 데우기 → 그날 쓰는 관절 풀기) · 분할별 마무리 스트레칭 · 쉬는 날 유연성 */
-const WARMS={1:[['w_cat',40],['m_angel',40],['m_thread',25],['s_lat',25],['s_child',30]],2:[['w_cat',40],['m_angel',40],['m_thread',25],['s_chest',30],['m_cobra',30]],
- 3:[['w_cat',30],['w_glute',40],['m_knee',25],['s_hipflex',25],['m_seatham',25],['m_butterfly',30]],4:[['w_cat',30],['m_angel',40],['m_thread',25],['w_glute',30],['s_hipflex',25]]};
+/* 19차: 눈에 띄지 않게 매트에서 눕거나 앉아서만 (네발·무릎 꿇기·서서 하는 동작 제외) */
+const WARMS={1:[['m_angel',40],['m_knee',25],['s_lat',25],['m_twist',25],['s_child',30]],2:[['m_angel',40],['m_cobra',30],['s_chest',30],['m_twist',25],['s_shoulder',25]],
+ 3:[['w_glute',40],['m_knee',25],['m_lyham',25],['s_glute',25],['m_butterfly',30]],4:[['m_angel',40],['w_glute',30],['m_twist',25],['m_lyham',25]]};
 const STRS={1:[['s_lat',30],['s_shoulder',30],['s_chest',30],['s_child',40]],2:[['s_chest',30],['s_tri',30],['s_shoulder',30],['m_cobra',30]],
- 3:[['m_seatham',30],['s_hipflex',30],['s_glute',30],['m_butterfly',30],['m_knee',30]],4:[['s_shoulder',30],['s_chest',30],['s_lat',30],['s_child',40],['s_hipflex',30]]};
+ 3:[['m_seatham',30],['m_lyquad',30],['s_glute',30],['m_butterfly',30],['m_knee',30]],4:[['s_shoulder',30],['s_chest',30],['s_lat',30],['m_lyquad',30],['m_lyham',30]]};
 /* 분할 방식이 바뀌어도 그날 쓰는 부위에 맞게: 전신·상체·하체·밀기·당기기·하체 */
 const KWARM={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
- full:[['w_cat',30],['m_angel',30],['m_thread',25],['w_glute',30],['s_hipflex',25],['m_knee',25]]};
+ full:[['m_angel',30],['w_glute',30],['m_knee',25],['m_twist',25],['m_lyham',25]]};
 const KSTR={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
- full:[['s_chest',30],['s_lat',30],['m_seatham',30],['s_hipflex',30],['s_glute',30],['s_child',30]]};
+ full:[['s_chest',30],['s_lat',30],['m_lyham',30],['m_lyquad',30],['s_glute',30],['s_child',30]]};
 function dayMoves(tbl,K,split){const k=typeof DKIND==='function'?DKIND(split):'s'+split;const v=K[k];return Array.isArray(v)?v:tbl[v]||tbl[1]}
-const FLEX=[['w_cat',40],['m_angel',40],['m_thread',30],['s_child',40],['m_cobra',30],['s_hipflex',30],['s_glute',30],['m_seatham',30],['m_butterfly',40],['m_knee',30],['s_chest',30],['s_lat',30]];
+const FLEX=[['m_angel',40],['w_glute',30],['m_knee',30],['s_glute',30],['m_lyham',30],['m_lyquad',30],['m_twist',30],['m_seatham',30],['m_butterfly',40],['m_cobra',30],['s_chest',30],['s_lat',30],['s_child',40]];
 const WARMUP=WARMS[1],STRETCH=STRS[1];
 /* 통증·체중·나이를 반영해 실제로 할 목록을 만든다 (좌우 따로인 동작은 두 번) */
 function moveList(kind,split){const p=S.profile||{};const pm=typeof painMap==='function'?painMap(p):{};const bm=typeof bmiOf==='function'?bmiOf(p):null;
@@ -1731,18 +1767,18 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('#anPlay,#anSlo
 
 /* ---------- 준비 운동 · 마무리 스트레칭 (음성 안내 루틴) ---------- */
 let RT=null;
-function routinePlay(kind,split){split=split||(curSession()?curSession().split:(typeof pickSplit!=='undefined'&&pickSplit)||nextSplit());const list=moveList(kind,split);const total=list.reduce((s,x)=>s+x[1],0);
+function routinePlay(kind,split,from){from=+from||0;split=split||(curSession()?curSession().split:(typeof pickSplit!=='undefined'&&pickSplit)||nextSplit());const list=moveList(kind,split);const total=list.reduce((s,x)=>s+x[1],0);
  const ttl=kind==='warm'?`준비 운동 · D${split} ${SN(split)}`:kind==='flex'?'쉬는 날 유연성 루틴':`마무리 스트레칭 · D${split} ${SN(split)}`;
  dialog(`<h2>${esc(ttl)} <small class="muted">약 ${Math.max(1,Math.round(total/60))}분</small></h2><p class="muted" id="rtStep"></p><h3 id="rtName" style="margin:4px 0"></h3><div class="anim" id="rtAnim"></div><div class="rtbar"><i id="rtBar"></i></div><p class="disp" id="rtSec" style="font-size:40px;text-align:center;margin:6px 0"></p>
- <ol class="steps rthow" id="rtHow"></ol><div id="rtPose"></div><p class="muted" id="rtTip"></p>${kind==='warm'?'<p class="muted">러닝 5~10분(대화할 수 있는 속도)으로 몸을 데운 뒤 매트에서 하세요.</p>':kind==='stretch'?'<p class="muted">끝나고 3~5분 천천히 걸어 숨을 고른 뒤 매트에서 하면 좋아요.</p>':''}
+ <ol class="steps rthow" id="rtHow"></ol><div id="rtPose"></div><p class="muted" id="rtTip"></p>${kind==='warm'?`<p class="muted">${isHome()?'제자리 걷기 3~5분':'러닝 5~10분(대화할 수 있는 속도)'}으로 몸을 데운 뒤 매트에서 앉거나 누워서 하세요.</p>`:kind==='stretch'?'<p class="muted">끝나고 3~5분 천천히 걸어 숨을 고른 뒤 매트에서 하면 좋아요.</p>':''}
  <div class="row" style="justify-content:space-between"><button class="btn" id="rtStop">그만</button><div class="row"><button class="btn" id="rtPause">멈춤</button><button class="btn pri" id="rtNext">다음 ▶</button></div></div>`,b=>{
-  RT={kind,list,i:-1,left:0,paused:false,iv:0};const go=i=>{RT.i=i;if(i>=list.length)return rtEnd(true);const [id,sec,side]=list[i];const mv=MOVE[id];RT.left=sec;RT.sec=sec;const nx=list[i+1];
+  RT={kind,split,list,i:-1,left:0,paused:false,iv:0,did:0,total};const go=i=>{RT.i=i;if(i>=list.length)return rtEnd(true);LS.set('fit4:rt',{kind,split,i,n:list.length,t:Date.now()});b.querySelector('#rtNext').textContent=i>=list.length-1?'끝내기 ▶':'다음 ▶';const [id,sec,side]=list[i];const mv=MOVE[id];RT.left=sec;RT.sec=sec;const nx=list[i+1];
    b.querySelector('#rtStep').textContent=`${i+1} / ${list.length}${nx?' · 다음: '+MOVE[nx[0]].n+(nx[2]?' ('+nx[2]+')':''):''}`;b.querySelector('#rtName').textContent=mv.n+(side?` · ${side}`:'');makePlayer(b.querySelector('#rtAnim'),mv,{n:mv.n,p:mv.p,s:mv.s},{auto:1});
    b.querySelector('#rtHow').innerHTML=(mv.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');b.querySelector('#rtPose').innerHTML=poseHTML(MOVEP[id]);b.querySelector('#rtTip').innerHTML=(mv.br?`<b>호흡</b> · ${esc(mv.br)}`:'')+(mv.tip?`<br><b>주의</b> · ${esc(mv.tip)}`:'');
    say(`${mv.n}${side?', '+side:''}. ${mv.c}. ${sec}초`,1);rtShow()};
   RT.go=go;b.querySelector('#rtStop').onclick=()=>rtEnd(false);b.querySelector('#rtNext').onclick=()=>go(RT.i+1);
   b.querySelector('#rtPause').onclick=ev=>{RT.paused=!RT.paused;ev.target.textContent=RT.paused?'계속':'멈춤';for(const P of PLAYERS)if(P.el.id==='rtAnim')RT.paused?P.pause():P.play()};
-  RT.iv=setInterval(()=>{if(!RT||RT.paused||$('#dlg').hidden){if(RT&&$('#dlg').hidden)rtEnd(false);return}RT.left--;if(RT.left<=0){tone(880,.12);go(RT.i+1);return}if(RT.left<=3){say(KN[RT.left],1);tone(520)}else if(RT.left===10)say('10초',1);rtShow()},1000);go(0)},'routine')}
+  RT.iv=setInterval(()=>{if(!RT||RT.paused||$('#dlg').hidden){if(RT&&$('#dlg').hidden)rtEnd(false);return}RT.left--;RT.did++;if(RT.left<=0){tone(880,.12);go(RT.i+1);return}if(RT.left<=3){say(KN[RT.left],1);tone(520)}else if(RT.left===10)say('10초',1);rtShow()},1000);go(Math.min(from,list.length-1))},'routine')}
 /* 유연성·스트레칭 가이드: 원리 + 루틴 목록 + 동작별 자세한 방법 */
 function flexGuide(){const sp=curSession()?curSession().split:nextSplit();const row=(kind,d,lab)=>{const L=moveList(kind,d);const sec=L.reduce((a,x)=>a+x[1],0);return `<button class="btn sm" data-rtk="${kind}:${d}">${esc(lab)} · ${Math.max(1,Math.round(sec/60))}분</button>`};
  const cardOf=id=>{const m=MOVE[id];return `<details class="how"><summary>${esc(m.n)}${m.hold?' <span class="tag">정적</span>':' <span class="tag">동적</span>'}${m.sd?' <span class="tag">좌우</span>':''}</summary><ol class="steps">${(m.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>${m.br?`<p><b>호흡</b> · ${esc(m.br)}</p>`:''}${poseHTML(MOVEP[id])}${m.tip?`<p><b>주의</b> · ${esc(m.tip)}</p>`:''}</details>`};
@@ -1758,8 +1794,13 @@ function flexGuide(){const sp=curSession()?curSession().split:nextSplit();const 
  <h3>동작별 자세한 방법</h3>${[...new Set([...Object.values(WARMS),...Object.values(STRS),KWARM.full,KSTR.full,FLEX].flat().map(x=>x[0]))].filter(k=>MOVE[k]&&MOVE[k].how).map(cardOf).join('')}
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="dlgx">닫기</button></div>`,b=>{b.querySelector('#dlgx').onclick=closeDlg;b.querySelectorAll('[data-rtk]').forEach(x=>x.onclick=()=>{const [k,d]=x.dataset.rtk.split(':');routinePlay(k,+d)})})}
 function rtShow(){if(!RT)return;const s=$('#rtSec'),bar=$('#rtBar');if(s)s.textContent=RT.left+'초';if(bar)bar.style.width=((RT.sec-RT.left)/RT.sec*100)+'%'}
-function rtEnd(done){if(!RT)return;clearInterval(RT.iv);const kind=RT.kind;RT=null;closeDlg();try{speechSynthesis.cancel()}catch(e){}
- if(done){say(kind==='warm'?'준비 운동 끝! 첫 운동은 가벼운 무게로 워밍업 세트부터 하세요':kind==='flex'?'유연성 루틴 끝! 꾸준히 하면 몸이 점점 부드러워져요':'스트레칭 끝! 오늘도 수고했어요',1);funMark(kind==='warm'?'warm':'stretch');toast(kind==='warm'?'준비 운동 완료! +20 XP':'스트레칭 완료! +20 XP');renderAll()}}
+/* 실제로 시간이 흐른 만큼만 완료로 친다: '다음'으로 넘기기만 하면 완료가 아님 (19차) */
+function rtEnd(done){if(!RT)return;clearInterval(RT.iv);const kind=RT.kind,real=RT.did>=Math.max(20,RT.total*.6),skip=done&&!real;if(done||RT.i<0)LS.del('fit4:rt');RT=null;if(skip)done=false;closeDlg();try{speechSynthesis.cancel()}catch(e){}
+ if(done){say(kind==='warm'?'준비 운동 끝! 첫 운동은 가벼운 무게로 워밍업 세트부터 하세요':kind==='flex'?'유연성 루틴 끝! 꾸준히 하면 몸이 점점 부드러워져요':'스트레칭 끝! 오늘도 수고했어요',1);funMark(kind==='warm'?'warm':'stretch');toast(kind==='warm'?'준비 운동 완료! +20 XP':'스트레칭 완료! +20 XP');renderAll()}
+ else if(skip){toast('넘긴 동작이 많아 완료로 기록하지 않았어요');renderAll()}
+ else renderAll()}
+/* 하다가 멈춘 루틴 (2시간 이내) */
+function rtSaved(){const r=LS.get('fit4:rt');return r&&r.i>0&&Date.now()-r.t<2*3600e3?r:null}
 
 /* ================= 재미 요소: 레벨 · 업적 · 도전 · 회복 지도 · 체중 · 공유 카드 =================
  레벨과 업적은 저장하지 않고 운동 기록에서 매번 계산한다. 그래서 기기를 바꾸거나 동기화해도 어긋나지 않는다. */
@@ -2016,8 +2057,8 @@ function buildProgram(p,tier){tier=tier??(p.tier??assessLevel(p).tier);const pm=
 
 /* 루틴에 적용 */
 function routineCore(R){return R&&R.days?JSON.parse(JSON.stringify({days:R.days,dose:R.dose||{},n:R.n,names:R.names,kinds:R.kinds,type:R.type})):null}
-function applyProgram(P){const prev=routineCore(S.routine);S.routine={days:P.days,dose:P.dose,n:Object.keys(P.days).length,names:P.names,kinds:P.kinds,type:P.type,prev:prev?{...prev,at:Date.now()}:null};save('routine')}
-function undoRoutine(){const R=S.routine;if(!R||!R.prev||!R.prev.days)return false;const cur=routineCore(R);const p=R.prev;S.routine={days:p.days,dose:p.dose||{},n:p.n,names:p.names,kinds:p.kinds,type:p.type,prev:cur?{...cur,at:Date.now()}:null};save('routine');return true}
+function applyProgram(P){const prev=routineCore(S.routine),home=S.routine&&S.routine.home;S.routine={days:P.days,dose:P.dose,n:Object.keys(P.days).length,names:P.names,kinds:P.kinds,type:P.type,prev:prev?{...prev,at:Date.now()}:null};if(home&&!home.auto)S.routine.home=home;save('routine')}
+function undoRoutine(){const R=S.routine;if(!R||!R.prev||!R.prev.days)return false;const cur=routineCore(R);const p=R.prev,home=R.home;S.routine={days:p.days,dose:p.dose||{},n:p.n,names:p.names,kinds:p.kinds,type:p.type,prev:cur?{...cur,at:Date.now()}:null};if(home)S.routine.home=home;save('routine');return true}
 function splitNote(P){const R=routine(),from=R.type||(R.names?'':'split4'),n0=DK().length,n1=Object.keys(P.days).length;if(from===P.type&&n0===n1)return'';return `<div class="warnbox">분할 방식이 바뀌어요: <b>${esc(from?TPL[from].n:n0+'일 루틴')}</b> → <b>${esc(TPL[P.type].n)}</b><br><span class="muted">${esc(TPL[P.type].why)}</span></div>`}
 function programDiff(P){const R=routine();const out=[];const n=Math.max(DK().length,Object.keys(P.days).length);for(let d=1;d<=n;d++){const a=R.days[d]||[],b=P.days[d]||[];const add=b.filter(x=>!a.includes(x)),rm=a.filter(x=>!b.includes(x));if(add.length||rm.length)out.push({d,name:(P.names||{})[d]||SN(d),add,rm})}return out}
 
@@ -2443,7 +2484,15 @@ function swapHTML(){const L=swapReview();if(!L.length)return'';const u=U();
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
 function tab(){const h=location.hash.slice(1);return TABS.includes(h)?h:'today'}
-function renderAll(){const t=tab();TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);document.querySelector(`[data-tab=${x}]`).setAttribute('aria-current',x===t?'page':'false')});
+/* 19차: 앱을 열면 '오늘' 탭에서 시작. 운동 중(6시간 이내)에 닫았으면 그때 보던 탭·운동 화면으로 이어서 */
+function markAt(){LS.set('fit4:at',{tab:tab(),ex:cur&&cur.id||null,sess:S.active||null,t:Date.now()})}
+function resumeAt(){const a=LS.get('fit4:at');const live=S.active&&S.sessions[S.active]&&!S.sessions[S.active].done;
+ const ok=live&&a&&a.sess===S.active&&Date.now()-a.t<6*3600e3&&TABS.includes(a.tab);
+ const want=ok?a.tab:'today';if(tab()!==want||location.hash.slice(1)!==want)try{history.replaceState(null,'','#'+want)}catch(e){}
+ return ok?a:(rtSaved()?{rt:1}:null)}
+function resumeGo(a){if(a.ex&&EXM[a.ex]){openEx(a.ex);toast('멈췄던 운동에서 이어서 해요')}else if(a.tab)toast('진행 중인 운동이 있어요. 이어서 해요');
+ else if(a.rt){const r=rtSaved();if(r)toast(`${r.kind==='warm'?'준비 운동':'스트레칭'} ${r.i+1}/${r.n}번째에서 멈췄어요`,'이어 하기',()=>routinePlay(r.kind,r.split,r.i))}}
+function renderAll(){const t=tab();markAt();TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);document.querySelector(`[data-tab=${x}]`).setAttribute('aria-current',x===t?'page':'false')});
  if(t==='today')renderToday();else if(t==='routine')renderRoutine();else if(t==='log')renderLog();else renderMe();
  if(cur&&!$('#sheet').hidden)renderSheet();badge();
  const lk=$('#dlg').dataset.lock;
@@ -2480,7 +2529,11 @@ document.addEventListener('click',async ev=>{const t=ev.target;if(t.closest('#dl
  if(t.id==='resume'){const o=openElsewhere();if(o){S.active=o.id;persist();renderAll();toast('이어서 기록할 수 있어요')}return}
  if(t.id==='reopen'){const ds=doneSessions();const s=ds[ds.length-1];if(!s||s.date!==today())return;s.done=false;S.active=s.id;touch(s);renderAll();toast('이어서 기록할 수 있어요');return}
  if(t.id==='finish'){finish();return}
- if(t.id==='warmup'){routinePlay('warm');return}
+ if(t.id==='warmup'){LS.del('fit4:rt');routinePlay('warm');return}
+ {const wb=t.closest&&t.closest('[data-where]');if(wb){const v=wb.dataset.where;if(v===where())return;if(curSession()){toast('운동 중에는 장소를 바꿀 수 없어요. 운동을 끝낸 뒤 바꿔 주세요');return}
+  S.profile={...S.profile,where:v};save('profile');pickSplit=null;bump();renderAll();toast(v==='home'?`집 루틴으로 바꿨어요 (맨몸 + 아령 ${num(homeKg())}${U()})`:'헬스장 루틴으로 바꿨어요');return}}
+ if(t.id==='homeKgSet'){homeKgDlg();return}
+ if(t.id==='rtResume'){const r=rtSaved();if(r)routinePlay(r.kind,r.split,r.i);return}
  if(t.id==='stretchbtn'){const ds=doneSessions();routinePlay('stretch',ds.length?ds[ds.length-1].split:null);return}
  if(t.id==='flexday'){routinePlay('flex');return}
  if(t.id==='aiTip'){const out=$('#aiTipOut');t.disabled=true;out.textContent='생각 중…';const s=curSession(),split=s?s.split:(pickSplit||nextSplit());const last=doneSessions().filter(x=>x.split===split).pop();
@@ -2492,6 +2545,7 @@ document.addEventListener('click',async ev=>{const t=ev.target;if(t.closest('#dl
  const dsb=t.closest('[data-ds]');if(dsb){const [id,dl]=dsb.dataset.ds.split(':');const R=routine();const c=doseOf(id);R.dose[id]={...c,sets:Math.min(6,Math.max(1,c.sets+(+dl)))};save('routine');renderRoutine();return}
  const rp=t.closest('[data-rp]');if(rp){const [id,dl]=rp.dataset.rp.split(':');const R=routine();const c=doseOf(id);const mn=Math.min(20,Math.max(4,c.min+(+dl))),mx=Math.min(24,Math.max(mn+1,c.max+(+dl)));R.dose[id]={...c,min:mn,max:mx};save('routine');renderRoutine();return}
  if(t.id==='undoR'){if(await ask('바로 전 루틴으로 되돌릴까요? 지금 루틴은 다시 되돌릴 수 있게 보관해요.','되돌리기')){if(undoRoutine()){renderAll();toast('이전 루틴으로 되돌렸어요')}}return}
+ if(t.id==='resetR'&&isHome()){if(await ask('집 루틴을 처음 상태(맨몸 + 아령)로 다시 짤까요? 기록은 남아요.','다시 짜기')){routine();S.routine.home=homeRoutine();save('routine');renderAll();toast('집 루틴을 다시 짰어요')}return}
  if(t.id==='resetR'){const pr=S.profile||{};if(pr.assessed&&typeof buildProgram==='function'){if(await ask('상담 결과대로 루틴을 처음 상태로 다시 짤까요? 직접 바꾼 순서·세트는 사라지고, 기록과 내 운동은 남아요.','다시 짜기')){applyProgram(buildProgram(pr,pr.tier??assessLevel(pr).tier));renderAll();toast('상담 결과대로 다시 짰어요')}return}if(await ask('루틴을 기본 4분할로 되돌릴까요? 기록과 내 운동은 지워지지 않아요.','되돌리기')){S.routine=null;routine();save('routine');renderRoutine()}return}
  if(t.id==='aiPlan'){const out=$('#aiPlanOut');t.disabled=true;out.textContent='생각 중… (조금 걸려요)';const R=routine();
   const days=DK().map(d=>({day:d,name:SN(d),exercises:R.days[d].map(id=>({id,name:EXM[id].n,sets:doseOf(id).sets,repMin:doseOf(id).min,repMax:doseOf(id).max,noGear:!!(S.gear[id]&&S.gear[id].none),subs:subsOf(EXM[id]).map(x=>({id:x,name:EXM[x].n}))}))}));
@@ -2575,7 +2629,8 @@ if(S.active&&!S.sessions[S.active])S.active=null;
 closeStale();
 {const tm=LS.get('fit4:timer');if(tm&&tm.end>Date.now()){T=tm;$('#timer').hidden=false;document.body.classList.add('ton');tIv=setInterval(tick,250);tick()}}
 if(SRV)mode='loading';
-renderAll();badge();window.FIT4_READY=1;var be=document.getElementById('bootErr');if(be)be.remove();
+const RES=resumeAt();
+renderAll();badge();window.FIT4_READY=1;if(RES)resumeGo(RES);var be=document.getElementById('bootErr');if(be)be.remove();
 if((SRV||STATIC)&&'serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register(SRV?'/sw.js':'sw.js').catch(()=>{})}
 window.addEventListener('online',()=>{if(mode==='pending'){if(SRV)connectServer();else pull()}});
 setTimeout(connect,0);
