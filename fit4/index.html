@@ -1285,9 +1285,9 @@ const dot=(p,r,c,o)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r=
 const mid=(a,b,k=.5)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
 /* 근육 지도 스타일 사람 모형 (어두운 몸 + 빨간 근육 면 + 얇은 흰 선).
    동작은 옆에서 본 2D 좌표로 정의되어 있고, 좌우 폭을 더해 3D로 세운 뒤 보는 방향(옆·대각선·정면)으로 돌려 그린다.
-   먼 쪽(왼쪽) 팔다리는 어둡게, 가까운 쪽(오른쪽)은 밝게 그려 좌우를 구분한다 */
-const FIG={body:'#18181b',bodyF:'#0d0d0f',line:'rgba(255,255,255,.82)',lineF:'rgba(255,255,255,.38)',
- p:'#ff3344',s:'#c9404b',idle:'#6a1f27',pF:'#b02633',sF:'#7c2c34',idleF:'#3a1418'};
+   왼쪽 팔다리는 옅은 파란빛(몸·선)으로 그려 좌우를 구분한다 */
+const FIG={body:'#18181b',bodyF:'#1a2f55',line:'rgba(255,255,255,.82)',lineF:'rgba(170,200,255,.75)',
+ p:'#ff3344',s:'#c9404b',idle:'#6a1f27',pF:'#b02633',sF:'#7c2c34',idleF:'#4a2a3e'};
 const f1=n=>n.toFixed(1);
 const VIEWS={s:['옆',15],d:['대각선',42],f:['정면',90]},VIEWSF={f:['정면',90],d:['대각선',52]};
 function capP(a,b,r1,r2){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.01,nx=-dy/L,ny=dx/L;const p=(c,r,s)=>`${f1(c[0]+nx*r*s)} ${f1(c[1]+ny*r*s)}`;
@@ -1314,7 +1314,7 @@ function figRender(J,col,vk){const G=fig3D(J),V=(G.nat==='f'?VIEWSF:VIEWS)[vk]||
  const mc=(k,far)=>{const c=col[k];return c==='var(--red)'?(far?FIG.pF:FIG.p):c?(far?FIG.sF:FIG.s):(far?FIG.idleF:FIG.idle)};
  const items=[];
  /* 팔다리 */
- for(const sd of ['R','L']){const far=dp(K['sh'+sd])<dp(K.sh)||(Math.abs(dp(K['sh'+sd])-dp(K.sh))<.5&&sd==='L'),B=far?FIG.bodyF:FIG.body,Ln=far?FIG.lineF:FIG.line;
+ for(const sd of ['R','L']){const far=sd==='L',B=far?FIG.bodyF:FIG.body,Ln=far?FIG.lineF:FIG.line;
   const sh=P['sh'+sd],el=P['el'+sd],ha=P['ha'+sd],hp=P['hp'+sd],kn=P['kn'+sd],an=P['an'+sd],to=P['to'+sd];
   const hd=[ha[0]+(ha[0]-el[0])*.22,ha[1]+(ha[1]-el[1])*.22];
   let arm=pth(capP(sh,el,5.2,4.2),B,Ln)+pth(spinP(sh,el,3.3,.28,.92,.55),mc('ua',far),Ln,.7)+pth(spinP(sh,el,4.6,-.08,.42,.12),mc('sh',far),Ln,.7);
@@ -1345,7 +1345,7 @@ function figRender(J,col,vk){const G=fig3D(J),V=(G.nat==='f'?VIEWSF:VIEWS)[vk]||
  const xs=[P.anR[0],P.anL[0],P.toR[0],P.toL[0]],sx=(Math.min(...xs)+Math.max(...xs))/2,rx=Math.max(16,(Math.max(...xs)-Math.min(...xs))/2+10);
  return{body:items.map(x=>x.s).join(''),Jp,sc,px,shadow:`<ellipse cx="${f1(sx)}" cy="${AL.GY}" rx="${f1(rx)}" ry="3.5" fill="var(--ink)" opacity=".1"/>`}}
 function viewsOf(a){const fv=!!a.kf[0].fv;if(fv)return VIEWSF;const up=a.kf.every(k=>Math.abs(k.t||0)<=40&&k.hip[1]<=135);return up?VIEWS:{s:VIEWS.s,d:VIEWS.d}}
-const FIGLEG='<div class="figleg" aria-hidden="true"><span><i style="background:#ff3344"></i>주로 쓰는 근육</span><span><i style="background:#c9404b"></i>보조 근육</span><span><i style="background:#3a1418;outline:1px solid #777"></i>흐린 팔다리가 왼쪽</span></div>';
+const FIGLEG='<div class="figleg" aria-hidden="true"><span><i style="background:#ff3344"></i>주로 쓰는 근육</span><span><i style="background:#c9404b"></i>보조 근육</span><span><i style="background:#1a2f55;outline:1px solid #aac8ff"></i>파란빛 팔다리가 왼쪽</span></div>';
 /* 소품 */
 const PC='var(--sub)';
 const X={
