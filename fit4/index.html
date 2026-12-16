@@ -1008,7 +1008,7 @@ function warmCardHTML(split,lastToday){if(lastToday)return'';const L=moveList('w
  const names=[...new Set(L.map(x=>MOVE[x[0]].n.replace(/ \(.*\)$/,'')))];
  return `<div class="card sec warmc"><div class="row" style="justify-content:space-between"><h2 style="margin:0"><span class="tag">먼저</span> 준비 스트레칭</h2><span class="muted">매트 약 ${Math.max(1,Math.round(sec/60))}분</span></div>
  <p class="muted" style="margin:6px 0">${isHome()?'제자리 걷기 3~5분으로 몸을 데운 뒤':'러닝 5~10분으로 몸을 데운 뒤'}, 매트에서 앉거나 누워서만 해요.</p><p style="margin:0 0 10px">${names.map(n=>esc(n)).join(' · ')}</p>
- ${(()=>{const r=rtSaved();return r&&r.kind==='warm'?`<button class="btn pri" id="rtResume" style="width:100%;margin-bottom:6px">▶ 이어서 하기 (${r.i+1}/${r.n}번째 동작부터)</button><button class="btn" id="warmup" style="width:100%">처음부터 다시</button>`:'<button class="btn pri" id="warmup" style="width:100%">🧘 준비 스트레칭 시작 (따라하기)</button>'})()}</div>`}
+ ${(()=>{const r=rtSaved();return r&&r.kind==='warm'?`<button class="btn pri" id="rtResume" style="width:100%;margin-bottom:6px">▶ 이어서 하기 (${rtPos(r)}번째 동작부터)</button><button class="btn" id="warmup" style="width:100%">처음부터 다시</button>`:'<button class="btn pri" id="warmup" style="width:100%">🧘 준비 스트레칭 시작 (따라하기)</button>'})()}</div>`}
 
 /* ================= 운동 상세 ================= */
 let cur=null,pend={};
@@ -1687,13 +1687,13 @@ const MOVEH={
 for(const [k,v] of Object.entries(MOVEH))if(MOVE[k])Object.assign(MOVE[k],v);
 /* 분할별 준비 운동 (몸 데우기 → 그날 쓰는 관절 풀기) · 분할별 마무리 스트레칭 · 쉬는 날 유연성 */
 /* 19·20차: 눈에 띄지 않게 매트에서 눕거나 앉아서만, 근력 동작 없이 유연성·요가식 자세로 */
-const WARMS={1:[['m_knee',25],['s_glute',25],['s_lat',25],['m_twist',25],['s_child',30]],2:[['s_chest',30],['m_cobra',30],['s_shoulder',25],['m_twist',25],['s_child',30]],
- 3:[['m_knee',25],['s_glute',25],['m_lyham',25],['m_happy',30],['m_butterfly',30]],4:[['s_lat',25],['m_sptwist',25],['m_lyham',25],['m_happy',30]]};
-const STRS={1:[['s_lat',30],['s_shoulder',30],['s_chest',30],['m_sptwist',30],['s_child',40]],2:[['s_chest',30],['s_tri',30],['s_shoulder',30],['m_cobra',30],['s_child',40]],
- 3:[['m_fold',30],['m_seatham',30],['m_lyquad',30],['s_glute',30],['m_recbut',40]],4:[['s_shoulder',30],['s_chest',30],['m_lyquad',30],['m_lyham',30],['m_sptwist',30]]};
+const WARMS={1:[['m_knee',20],['s_glute',20],['s_lat',20],['m_twist',20],['m_cobra',25],['s_child',30]],2:[['s_chest',25],['m_cobra',25],['s_shoulder',20],['m_twist',20],['m_sptwist',20],['s_child',30]],
+ 3:[['m_knee',20],['s_glute',20],['m_lyham',20],['m_happy',30],['m_butterfly',30],['m_recbut',30]],4:[['s_lat',20],['m_sptwist',20],['m_lyham',20],['m_happy',30],['s_chest',25],['m_fold',30]]};
+const STRS={1:[['s_lat',30],['s_shoulder',30],['s_chest',30],['m_sptwist',30],['m_cobra',30],['s_child',40]],2:[['s_chest',30],['s_tri',30],['s_shoulder',30],['m_cobra',30],['m_twist',30],['s_child',40]],
+ 3:[['m_fold',30],['m_seatham',30],['m_lyquad',30],['s_glute',30],['m_happy',30],['m_recbut',40]],4:[['s_shoulder',30],['s_chest',30],['m_lyquad',30],['m_lyham',30],['m_sptwist',30],['m_recbut',40]]};
 /* 분할 방식이 바뀌어도 그날 쓰는 부위에 맞게: 전신·상체·하체·밀기·당기기·하체 */
 const KWARM={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
- full:[['m_knee',25],['s_glute',25],['m_lyham',25],['m_sptwist',25],['m_happy',30]]};
+ full:[['m_knee',20],['s_glute',20],['m_lyham',20],['m_sptwist',20],['m_happy',30],['s_chest',25],['m_butterfly',30]]};
 const KSTR={s1:1,s2:2,s3:3,s4:4,upper:1,push:2,pull:1,lower:3,legs:3,
  full:[['s_chest',30],['s_lat',30],['m_lyham',30],['m_lyquad',30],['s_glute',30],['m_sptwist',30],['m_recbut',40]]};
 function dayMoves(tbl,K,split){const k=typeof DKIND==='function'?DKIND(split):'s'+split;const v=K[k];return Array.isArray(v)?v:tbl[v]||tbl[1]}
@@ -1784,8 +1784,8 @@ function routinePlay(kind,split,from){from=+from||0;split=split||(curSession()?c
  dialog(`<h2>${esc(ttl)} <small class="muted">약 ${Math.max(1,Math.round(total/60))}분</small></h2><p class="muted" id="rtStep"></p><h3 id="rtName" style="margin:4px 0"></h3><div class="anim" id="rtAnim"></div><div class="rtbar"><i id="rtBar"></i></div><p class="disp" id="rtSec" style="font-size:40px;text-align:center;margin:6px 0"></p>
  <ol class="steps rthow" id="rtHow"></ol><div id="rtPose"></div><p class="muted" id="rtTip"></p>${kind==='warm'?`<p class="muted">${isHome()?'제자리 걷기 3~5분':'러닝 5~10분(대화할 수 있는 속도)'}으로 몸을 데운 뒤 매트에서 앉거나 누워서 하세요.</p>`:kind==='stretch'?'<p class="muted">끝나고 3~5분 천천히 걸어 숨을 고른 뒤 매트에서 하면 좋아요.</p>':''}
  <div class="row" style="justify-content:space-between"><button class="btn" id="rtStop">그만</button><div class="row"><button class="btn" id="rtPause">멈춤</button><button class="btn pri" id="rtNext">다음 ▶</button></div></div>`,b=>{
-  RT={kind,split,list,i:-1,left:0,paused:false,iv:0,did:0,total};const go=i=>{RT.i=i;if(i>=list.length)return rtEnd(true);LS.set('fit4:rt',{kind,split,i,n:list.length,t:Date.now()});b.querySelector('#rtNext').textContent=i>=list.length-1?'끝내기 ▶':'다음 ▶';const [id,sec,side]=list[i];const mv=MOVE[id];RT.left=sec;RT.sec=sec;const nx=list[i+1];
-   b.querySelector('#rtStep').textContent=`${i+1} / ${list.length}${nx?' · 다음: '+MOVE[nx[0]].n+(nx[2]?' ('+nx[2]+')':''):''}`;b.querySelector('#rtName').textContent=mv.n+(side?` · ${side}`:'');makePlayer(b.querySelector('#rtAnim'),mv,{n:mv.n,p:mv.p,s:mv.s},{auto:1});
+  const mIdx=moveIdx(list),nM=mIdx.length?mIdx[mIdx.length-1]+1:0;RT={kind,split,list,i:-1,left:0,paused:false,iv:0,did:0,total};const go=i=>{RT.i=i;if(i>=list.length)return rtEnd(true);LS.set('fit4:rt',{kind,split,i,n:list.length,mi:mIdx[i],nm:nM,t:Date.now()});b.querySelector('#rtNext').textContent=i>=list.length-1?'끝내기 ▶':'다음 ▶';const [id,sec,side]=list[i];const mv=MOVE[id];RT.left=sec;RT.sec=sec;const nx=list[i+1];
+   b.querySelector('#rtStep').textContent=`${mIdx[i]+1} / ${nM} 동작${side?' · '+side:''}${nx?' · 다음: '+(nx[0]===list[i][0]?'반대쪽':MOVE[nx[0]].n):''}`;b.querySelector('#rtName').textContent=mv.n+(side?` · ${side}`:'');makePlayer(b.querySelector('#rtAnim'),mv,{n:mv.n,p:mv.p,s:mv.s},{auto:1});
    b.querySelector('#rtHow').innerHTML=(mv.how||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');b.querySelector('#rtPose').innerHTML=poseHTML(MOVEP[id]);b.querySelector('#rtTip').innerHTML=(mv.br?`<b>호흡</b> · ${esc(mv.br)}`:'')+(mv.tip?`<br><b>주의</b> · ${esc(mv.tip)}`:'');
    say(`${mv.n}${side?', '+side:''}. ${mv.c}. ${sec}초`,1);rtShow()};
   RT.go=go;b.querySelector('#rtStop').onclick=()=>rtEnd(false);b.querySelector('#rtNext').onclick=()=>go(RT.i+1);
@@ -1805,6 +1805,9 @@ function flexGuide(){const sp=curSession()?curSession().split:nextSplit();const 
  <details class="how"><summary>운동 날별 루틴 보기</summary>${DK().map(d=>`<p><b>D${d} ${esc(SN(d))}</b><br>준비: ${moveList('warm',d).map(x=>MOVE[x[0]].n+(x[2]?'('+x[2][0]+')':'')).join(' → ')}<br>마무리: ${moveList('stretch',d).map(x=>MOVE[x[0]].n+(x[2]?'('+x[2][0]+')':'')).join(' → ')}</p><div class="row">${row('warm',d,'준비')}${row('stretch',d,'마무리')}</div>`).join('')}</details>
  <h3>동작별 자세한 방법</h3>${[...new Set([...Object.values(WARMS),...Object.values(STRS),KWARM.full,KSTR.full,FLEX].flat().map(x=>x[0]))].filter(k=>MOVE[k]&&MOVE[k].how).map(cardOf).join('')}
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="dlgx">닫기</button></div>`,b=>{b.querySelector('#dlgx').onclick=closeDlg;b.querySelectorAll('[data-rtk]').forEach(x=>x.onclick=()=>{const [k,d]=x.dataset.rtk.split(':');routinePlay(k,+d)})})}
+/* 좌우 따로 하는 동작은 오른쪽·왼쪽을 합쳐 한 동작으로 센다 */
+function moveIdx(list){const o=[];let c=-1;list.forEach((x,k)=>{if(!(k>0&&x[2]&&list[k-1][0]===x[0]))c++;o.push(c)});return o}
+function rtPos(r){return r.mi!=null?`${r.mi+1}/${r.nm}`:`${r.i+1}/${r.n}`}
 function rtShow(){if(!RT)return;const s=$('#rtSec'),bar=$('#rtBar');if(s)s.textContent=RT.left+'초';if(bar)bar.style.width=((RT.sec-RT.left)/RT.sec*100)+'%'}
 /* 실제로 시간이 흐른 만큼만 완료로 친다: '다음'으로 넘기기만 하면 완료가 아님 (19차) */
 function rtEnd(done){if(!RT)return;clearInterval(RT.iv);const kind=RT.kind,real=RT.did>=Math.max(20,RT.total*.6),skip=done&&!real;if(done||RT.i<0)LS.del('fit4:rt');RT=null;if(skip)done=false;closeDlg();try{speechSynthesis.cancel()}catch(e){}
@@ -2503,7 +2506,7 @@ function resumeAt(){const a=LS.get('fit4:at');const live=S.active&&S.sessions[S.
  const want=ok?a.tab:'today';if(tab()!==want||location.hash.slice(1)!==want)try{history.replaceState(null,'','#'+want)}catch(e){}
  return ok?a:(rtSaved()?{rt:1}:null)}
 function resumeGo(a){if(a.ex&&EXM[a.ex]){openEx(a.ex);toast('멈췄던 운동에서 이어서 해요')}else if(a.tab)toast('진행 중인 운동이 있어요. 이어서 해요');
- else if(a.rt){const r=rtSaved();if(r)toast(`${r.kind==='warm'?'준비 운동':'스트레칭'} ${r.i+1}/${r.n}번째에서 멈췄어요`,'이어 하기',()=>routinePlay(r.kind,r.split,r.i))}}
+ else if(a.rt){const r=rtSaved();if(r)toast(`${r.kind==='warm'?'준비 운동':'스트레칭'} ${rtPos(r)}번째 동작에서 멈췄어요`,'이어 하기',()=>routinePlay(r.kind,r.split,r.i))}}
 function renderAll(){const t=tab();markAt();TABS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===t);document.querySelector(`[data-tab=${x}]`).setAttribute('aria-current',x===t?'page':'false')});
  if(t==='today')renderToday();else if(t==='routine')renderRoutine();else if(t==='log')renderLog();else renderMe();
  if(cur&&!$('#sheet').hidden)renderSheet();badge();
