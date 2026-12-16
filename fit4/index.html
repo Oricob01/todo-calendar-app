@@ -319,6 +319,9 @@ a.yt{display:inline-block;padding:12px 0}
 /* 19차: 헬스장/집 전환 */
 .seg.c2{grid-template-columns:1fr 1fr}.placec{padding:10px 12px}.placec .chip{font-size:15px;min-height:46px}
 .linkbtn{background:none;border:0;padding:0 2px;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;font:inherit;min-height:24px}
+.ibs{display:block;width:150px;height:44px}.ibg{color:var(--ok);font-weight:700}.ibb{color:var(--red);font-weight:700}
+.spin{width:34px;height:34px;margin:14px auto;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style>
 </head>
 <body>
@@ -940,7 +943,7 @@ function aiFail(e,el){const c=e&&e.code;let m='AI 응답을 받지 못했어요.
  else if(c==='rate_limited')m='AI 사용량 제한에 걸렸어요. 잠시 후 다시 눌러 주세요.';
  else if(e&&e.status&&e.message)m=e.message+(e.status===429||e.status===503?'':'');
  if(el)el.textContent=m;else toast(m);if(c==='not_granted')renderAll()}
-function profBrief(){const p=S.profile||{};const bm=typeof bmiOf==='function'?bmiOf(p):null;const pm=typeof painMap==='function'?painMap(p):{};return{성별:p.sex==='f'?'여':'남',나이:p.ageN||AGEN[p.age]||'',체중:p.bw?p.bw+U():null,BMI:bm?bm.v+' '+bm.cat:null,경력:EXPN[p.exp]||'',활동량:ACTN[p.act]||null,목표:GOALN[p.goal]||'',단계:p.tier!=null?TIERN[p.tier]:null,통증:Object.entries(pm).map(([r,s])=>RISKN[r]+(s==='red'?'(진료 권장, 관련 운동 금지)':s==='mod'?'(대체 운동)':'(주의)')),집중부위:(p.focus||[]).map(k=>FOCUSN[k]),단위:U()}}
+function profBrief(){const p=S.profile||{};const bm=typeof bmiOf==='function'?bmiOf(p):null;const pm=typeof painMap==='function'?painMap(p):{};return{성별:p.sex==='f'?'여':'남',나이:p.ageN||AGEN[p.age]||'',체중:p.bw?p.bw+U():null,BMI:bm?bm.v+' '+bm.cat:null,경력:EXPN[p.exp]||'',활동량:ACTN[p.act]||null,목표:GOALN[p.goal]||'',단계:p.tier!=null?TIERN[p.tier]:null,통증:Object.entries(pm).map(([r,s])=>RISKN[r]+(s==='red'?'(진료 권장, 관련 운동 금지)':s==='mod'?'(대체 운동)':'(주의)')),집중부위:(p.focus||[]).map(k=>FOCUSN[k]),...(()=>{const b=typeof bodyList==='function'?bodyList().slice(-1)[0]:null;return b?{인바디:`${b.d} 골격근량 ${b.smm??'-'}kg 체지방률 ${b.pbf??'-'}%`}:{}})(),단위:U()}}
 function logCoach(kind,text){S.coach.log.unshift({t:Date.now(),kind,text:String(text).slice(0,600)});S.coach.log=S.coach.log.slice(0,40);save('coach')}
 function aiLeftNote(){return SRV&&acct&&acct.aiLeft!=null?` 오늘 남은 AI 사용: ${acct.aiLeft}회.`:''}
 
@@ -1238,6 +1241,7 @@ function renderLog(){const v=$('#v-log');const ds=doneSessions();const now=new D
  <div class="sec"><h2>무게 추이</h2>${used.length?`<div class="fld" style="max-width:320px"><label for="chartSel">운동</label><select id="chartSel">${used.map(id=>`<option value="${esc(id)}" ${id===chartEx?'selected':''}>${esc(EXM[id].n)}</option>`).join('')}</select></div><div class="chart" id="chart"></div><p class="muted">빨간 선: 그날 최고 무게 · 회색 점선: 추정 1RM (12회 이하 세트, 횟수+여유 횟수로 Epley와 Brzycki 평균)</p>`:'<p class="muted">아직 기록이 없어요. 오늘 탭에서 첫 세트를 완료하면 여기에 그래프가 생겨요.</p>'}</div>
  ${prs.length?`<div class="sec"><h2>최고 기록 (PR)</h2><div class="scroll"><table class="sets"><thead><tr><th style="text-align:left">운동</th><th>최고 무게</th><th>추정 1RM</th><th>최고 볼륨</th></tr></thead><tbody>${(prAll?prs:prs.slice(0,8)).map(x=>`<tr><td style="text-align:left">${esc(EXM[x.id].n)}</td><td>${num(x.b.w)}${u}</td><td>${x.b.e1?num(Math.round(x.b.e1*10)/10)+u:'-'}</td><td>${Math.round(x.b.vol).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>${prs.length>8?`<button class="btn sm" id="prMore">${prAll?'접기':`전체 ${prs.length}개 보기`}</button>`:''}</div>`:''}
  ${bwHTML()}
+ ${bodyHTML()}
  ${badgesHTML()}
  ${aiReady()?`<div class="ai sec"><h3>AI 주간 리포트</h3><p class="muted">최근 7일 부위별 볼륨, PR, 정체 운동, 출석만 보내요.${aiLeftNote()}</p><button class="btn" id="aiWeek">리포트 받기</button><div class="out" id="aiWeekOut"></div></div>`:''}
  <div class="sec"><h2>세션 목록</h2>${ds.length?`<ul class="hist">${ds.slice().reverse().slice(0,histN).map(s=>{const ws=(s.sets||[]).filter(x=>x.type!=='w');const vol=ws.reduce((a,x)=>a+(x.w||0)*x.r,0);return `<li><details><summary><span><b>${esc(s.date)}</b> · D${esc(s.split)} ${esc(SN(s.split)||'')}</span><span class="muted">${ws.length}세트 · ${Math.round(vol).toLocaleString()}${u}${(s.cardio||[]).length?' · 🏃':''}</span></summary>${(s.cardio||[]).map(c=>`<p class="muted" style="margin:4px 0">🏃 ${esc(cardioText(c))}</p>`).join('')}<table><tbody>${ws.map(x=>`<tr><td>${esc(EXM[x.ex]?.n||x.ex)}</td><td class="r">${x.w?num(x.w)+u+' × ':''}${esc(x.r)}${EXM[x.ex]?.mode==='time'?'초':'회'}</td><td class="r">${x.rir!=null?'여유 '+esc(x.rir):''}${x.pain?' 통증':''}${x.pr?' PR':''}</td></tr>`).join('')}</tbody></table><p><button class="btn sm" data-dels="${esc(s.id)}">이 세션 삭제</button></p></details></li>`}).join('')}</ul>${ds.length>histN?`<button class="btn" id="histMore" style="width:100%">이전 기록 더 보기 (${ds.length-histN}개 남음)</button>`:''}${ds.length>60?'<p class="muted">최근 60개만 보여요. 전체는 백업 파일에 있어요.</p>':''}`:'<p class="muted">완료한 세션이 없어요.</p>'}</div>`;
@@ -1327,7 +1331,7 @@ function calcPlates(){const o=$('#pc-out');if(!o)return;const t=Number($('#pc-t'
 function calcRM(){const o=$('#rm-out');if(!o)return;const w=Number($('#rm-w').value),r=Number($('#rm-r').value);if(!(w>0)||!(r>=1&&r<=20)){o.innerHTML='<p class="muted">무게와 1~20회 사이 횟수를 넣어 주세요.</p>';return}
  const ep=w*(1+r/30),bz=w/(1.0278-.0278*r),m=(ep+bz)/2,u=U();o.innerHTML=`<p><b>추정 1RM 약 ${num(Math.round(m*10)/10)}${u}</b> <span class="muted">(Epley ${num(Math.round(ep*10)/10)}, Brzycki ${num(Math.round(bz*10)/10)}. 10회 이하일 때 더 정확)</span></p><div class="scroll"><table class="sets"><thead><tr><th>강도</th><th>무게</th><th>대략 횟수</th></tr></thead><tbody>${[[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15]].map(([p,n])=>`<tr><td>${p}%</td><td>${num(Math.round(m*p/10)/10)}${u}</td><td>${n}회</td></tr>`).join('')}</tbody></table></div>`}
 function csv(){const rows=[['날짜','분할','운동','세트','종류','무게('+U()+')','횟수','여유횟수','통증','PR']];doneSessions().forEach(s=>(s.sets||[]).forEach(x=>rows.push([s.date,'D'+s.split,EXM[x.ex]?.n||x.ex,x.n,x.type==='w'?'워밍업':'본세트',x.w||0,x.r,x.rir??'',x.pain?'Y':'',x.pr?'Y':''])));return rows.map(r=>r.map(c=>{let t=String(c);if(/^[=+\-@]/.test(t))t="'"+t;return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(',')).join('\n')}
-function backup(){return JSON.stringify({app:'fit4',ver:2,at:new Date().toISOString(),profile:S.profile,gear:S.gear,routine:S.routine,custom:S.custom,sessions:S.sessions,bw:bwList()},null,1)}
+function backup(){return JSON.stringify({app:'fit4',ver:2,at:new Date().toISOString(),profile:S.profile,gear:S.gear,routine:S.routine,custom:S.custom,sessions:S.sessions,bw:bwList(),...(typeof bodyList==='function'?{body:bodyList()}:{})},null,1)}
 function markBackup(){S.lastBackup=Date.now();persist()}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return true}catch(e){dialog(`<h2>직접 복사하세요</h2><textarea class="code" aria-label="복사할 내용" style="width:100%" readonly>${esc(t)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn pri" id="dlgok">닫기</button></div>`,b=>{b.querySelector('textarea').select();b.querySelector('#dlgok').onclick=closeDlg});return true}}
 /* 가져오기 전에 무엇이 바뀌는지 미리 보여준다 */
@@ -1352,6 +1356,7 @@ function importData(txt,opt){opt=opt||{};let o;try{o=JSON.parse(txt)}catch(e){re
  if(o.gear&&typeof o.gear==='object'&&f===1){S.gear=keepP?{...sanObj(o.gear),...S.gear}:sanObj(o.gear);S.dirty.gear=1}
  if(o.routine&&o.routine.days&&typeof o.routine.days==='object'&&(!S.routine||!keepP)){const r=sanObj(o.routine);for(const d of Object.keys(r.days||{}))r.days[d]=(Array.isArray(r.days[d])?r.days[d]:[]).filter(x=>EXM[x]);if(Object.values(r.days).some(a=>a.length)){S.routine=r;S.dirty.routine=1}}
  if(Array.isArray(o.bw)){const L=bwList(),have=new Set(L.map(x=>x[0]));for(const x of o.bw.slice(0,2000))if(Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(+x[1])&&+x[1]>20&&+x[1]<400&&!have.has(x[0]))L.push(Number.isFinite(+x[2])&&+x[2]>=40&&+x[2]<=200?[x[0],+x[1],+x[2]]:[x[0],+x[1]]);S.coach.bw=L.sort((a,b)=>a[0].localeCompare(b[0]));S.dirty.coach=1}
+ if(Array.isArray(o.body)&&typeof bodySave==='function'){const c=bodySave(o.body.slice(0,1000).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.d)),'backup');if(c)S.dirty.coach=1}
  save('routine');return `${n}개 세션을 가져왔어요${f!==1?` (${bu}→${U()} 무게 변환)`:''}${!keepP?' · 프로필·루틴도 백업 것으로 바꿨어요':''}`}
 /* 백업 암호화(선택): 비밀번호 → PBKDF2-SHA256 31만 회 → AES-GCM 256비트. 비밀번호는 저장하지 않는다 */
 function bkB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
@@ -2593,6 +2598,149 @@ function textLogSave(rows,cds){cds=cds||[];let s=curSession(),made=false;
  if(made){s.done=true;s.end=now;S.active=null}touch(s);if(typeof bump==='function')bump();return n}
 /* 가져오기·동기화용 검사 */
 function cleanCardio(a){const f=(x,mx)=>Number.isFinite(+x)&&+x>0&&+x<=mx?Math.round(+x*100)/100:null;return (Array.isArray(a)?a:[]).filter(c=>c&&typeof c==='object').slice(-20).map(c=>({id:String(c.id||'c'+rid()).replace(/[^\w-]/g,'').slice(0,30),ph:c.ph==='cool'?'cool':'warm',kind:CARDN[c.kind]?c.kind:'walk',kmh:f(c.kmh,30),km:f(c.km,50),min:f(c.min,300),u:+c.u||0})).filter(c=>c.kmh||c.km||c.min)}
+
+/* ================= 인바디(체성분) 기록 =================
+   인바디 개인 앱은 다른 앱이 데이터를 바로 가져갈 수 있는 공개 통로가 없다 (기관용 LookinBody 연동만 있음, 확실하지 않음).
+   그래서 네 가지로 받는다: ① 결과지·앱 화면 사진을 AI가 읽기 ② 앱에서 복사한 글/숫자 붙여 넣기
+   ③ LookinBody 등에서 내려받은 CSV ④ 직접 입력. 어느 쪽이든 저장 전에 확인 화면에서 숫자를 고칠 수 있다.
+   저장 위치: S.coach.body = [{d:'YYYY-MM-DD', w, smm, bfm, pbf, bmi, vfl, bmr, score, src, t}] (무게는 kg) */
+const IBF=[
+ // 키, 이름, 단위, 최소, 최대, 라벨 정규식 (먼저 나온 것이 우선)
+ ['w','체중','kg',20,300,'체중|몸무게|weight'],
+ ['smm','골격근량','kg',5,90,'골격근량|골격근|skeletal\\s*muscle(?:\\s*mass)?|smm'],
+ ['bfm','체지방량','kg',0.5,200,'체지방량|body\\s*fat\\s*mass|bfm'],
+ ['pbf','체지방률','%',2,75,'체지방률|체지방율|percent\\s*body\\s*fat|pbf|body\\s*fat\\s*(?:percentage|%)'],
+ ['bmi','BMI','',10,70,'bmi|체질량\\s*지수'],
+ ['vfl','내장지방 레벨','',1,20,'내장\\s*지방\\s*(?:레벨|수준|level)?|visceral\\s*fat(?:\\s*level)?|vfl'],
+ ['bmr','기초대사량','kcal',600,4000,'기초\\s*대사량|bmr|basal\\s*metabolic\\s*rate'],
+ ['score','인바디 점수','점',20,120,'인바디\\s*점수|inbody\\s*score|체성분\\s*점수']];
+const IBM=Object.fromEntries(IBF.map(f=>[f[0],f]));
+const LBK=2.20462;
+function ibRound(k,v){return k==='bmr'||k==='vfl'||k==='score'?Math.round(v):Math.round(v*10)/10}
+/* 날짜 글자 → YYYY-MM-DD (2025.03.04 / 2025-3-4 / 2025년 3월 4일 / 20250304 / 20250304103012) */
+function ibDate(s){s=String(s||'');let m=s.match(/(20\d\d)\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/)||s.match(/\b(20\d\d)(\d\d)(\d\d)(?:\d{4,6})?\b/);
+ if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return null;const t=new Date(y,mo-1,d);if(t.getMonth()!==mo-1)return null;
+ const out=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return out>today()?null:out}
+/* 숫자 정리 + 범위 검사 + 서로 계산 (체중·체지방률 → 체지방량 등). 쓸 수 있는 값이 하나도 없으면 null */
+function ibClean(o,ht){if(!o||typeof o!=='object')return null;const r={};
+ for(const [k,,,lo,hi] of IBF){const v=+o[k];if(o[k]!=null&&o[k]!==''&&Number.isFinite(v)&&v>=lo&&v<=hi)r[k]=ibRound(k,v)}
+ if(r.w){if(r.smm>=r.w)delete r.smm;if(r.bfm>=r.w)delete r.bfm}
+ if(r.w&&r.pbf!=null&&r.bfm==null)r.bfm=ibRound('bfm',r.w*r.pbf/100);
+ if(r.w&&r.bfm!=null&&r.pbf==null)r.pbf=ibRound('pbf',r.bfm/r.w*100);
+ const h=+ht;if(r.w&&r.bmi==null&&h>=100&&h<=250)r.bmi=ibRound('bmi',r.w/((h/100)**2));
+ if(!Object.keys(r).length)return null;
+ r.d=typeof o.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.d)&&o.d<=today()?o.d:(ibDate(o.d)||today());return r}
+/* 인바디 앱·결과지에서 복사한 글을 읽는다. "체중 72.3kg 골격근량 32.1 체지방률 18.5%" 같은 형태 */
+function parseInbody(text){let t=String(text||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/：/g,':').slice(0,5000);
+ const o={},lb={};
+ for(const [k,,,,,lab] of IBF){const re=new RegExp('(?:'+lab+')\\s*(?:\\((?:kg|lb|%|kcal|점|level)\\))?\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(kg|lbs?|%|kcal|점)?','i');
+  const m=t.match(re);if(!m)continue;let v=+m[1].replace(',','.');if(/^lb/i.test(m[2]||'')&&(k==='w'||k==='smm'||k==='bfm')){v=v/LBK;lb[k]=1}
+  o[k]=v;t=t.replace(m[0],' ')}
+ // 라벨 없이 "체지방 18.5%" / "체지방 13.4kg" 처럼 쓴 경우
+ const g=t.match(/체지방\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(%|kg)?/);if(g){if(g[2]==='%'&&o.pbf==null)o.pbf=+g[1];else if(g[2]==='kg'&&o.bfm==null)o.bfm=+g[1]}
+ o.d=ibDate(text);return ibClean(o,S.profile&&S.profile.ht)}
+/* CSV 한 줄씩 (따옴표 안 쉼표 허용) */
+function csvRows(txt){const rows=[];let row=[],cur='',q=false;txt=String(txt||'').replace(/^﻿/,'');
+ for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;else if(c===','||c===';'||c==='\t'){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else cur+=c}
+ row.push(cur);if(row.some(x=>x.trim()))rows.push(row);return rows}
+/* 머리줄을 찾아 열을 맞춘 뒤 날짜별 기록을 만든다. LookinBody 내보내기·직접 만든 표 모두 */
+function parseInbodyCSV(txt){const rows=csvRows(txt).slice(0,3000);const DT=/날짜|측정\s*일|일시|date|time/i;
+ let hi=-1,map=null;for(let i=0;i<Math.min(rows.length,15);i++){const m={};rows[i].forEach((h,j)=>{h=String(h).trim();if(!h)return;
+   if(m.d==null&&DT.test(h)){m.d=j;return}for(const [k,,,,,lab] of IBF)if(m[k]==null&&new RegExp('^(?:'+lab+')(?![a-z가-힣])','i').test(h.replace(/^[\s"]+/,''))){m[k]=j;m['u'+k]=/lb/i.test(h);break}});
+  if(Object.keys(m).filter(k=>IBM[k]).length>=2){hi=i;map=m;break}}
+ if(!map)return {recs:[],err:'체중·골격근량 같은 이름이 든 머리줄을 찾지 못했어요'};
+ const by={};let bad=0;for(const r of rows.slice(hi+1)){const o={};for(const k of Object.keys(IBM))if(map[k]!=null){let v=parseFloat(String(r[map[k]]||'').replace(',','.'));if(map['u'+k]&&(k==='w'||k==='smm'||k==='bfm'))v=v/LBK;o[k]=v}
+  const d=map.d!=null?ibDate(r[map.d]):null;if(!d){bad++;continue}o.d=d;const c=ibClean(o,S.profile&&S.profile.ht);if(!c){bad++;continue}by[d]={...(by[d]||{}),...c}}
+ return {recs:Object.values(by).sort((a,b)=>a.d.localeCompare(b.d)),bad}}
+function bodyList(){return ((S.coach&&S.coach.body)||[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).sort((a,b)=>a.d.localeCompare(b.d))}
+/* 같은 날짜는 하나로 합친다. 체중은 체중 기록(coach.bw)에도 넣고, 가장 최근 기록이면 프로필 체중도 바꾼다 */
+function bodySave(recs,src){const L=bodyList(),by=Object.fromEntries(L.map(x=>[x.d,x]));let n=0;
+ const done=new Set();for(const r0 of recs){const r=ibClean(r0,S.profile&&S.profile.ht);if(!r)continue;by[r.d]={...(by[r.d]||{}),...r,src:src||r0.src||'hand',t:Date.now()};done.add(r.d);n++}
+ if(!n)return 0;S.coach.body=Object.values(by).sort((a,b)=>a.d.localeCompare(b.d)).slice(-500);
+ const have=Object.fromEntries(bwList().map(x=>[x[0],x]));for(const d of done){const w=by[d].w;if(w)have[d]=have[d]&&have[d][2]?[d,w,have[d][2]]:[d,w]}
+ S.coach.bw=Object.values(have).sort((a,b)=>a[0].localeCompare(b[0])).slice(-400);save('coach');
+ const last=S.coach.body[S.coach.body.length-1],lw=bwList().slice(-1)[0];
+ if(S.profile&&last.w&&lw&&lw[0]===last.d){S.profile.bw=U()==='lb'?Math.round(last.w*LBK*10)/10:last.w;save('profile')}return n}
+function bodyDel(d){S.coach.body=bodyList().filter(x=>x.d!==d);save('coach')}
+/* 지난 기록과 비교한 한 줄 해석 (진단이 아니라 방향만) */
+function bodyNote(a,b){if(!a||!b)return '';const dm=b.smm!=null&&a.smm!=null?b.smm-a.smm:null,df=b.bfm!=null&&a.bfm!=null?b.bfm-a.bfm:null;
+ if(dm==null||df==null)return '';const up=dm>=0.3,dn=dm<=-0.3,fu=df>=0.3,fd=df<=-0.3;
+ if(up&&fd)return '근육은 늘고 체지방은 줄었어요. 지금 운동·식사가 잘 맞고 있어요.';
+ if(up&&!fu)return '근육이 늘었어요. 이 흐름을 유지하세요.';
+ if(up&&fu)return '근육과 체지방이 함께 늘었어요. 근육을 키우는 중이면 자연스럽지만, 체지방이 더 빨리 늘면 간식·야식을 조금 줄여 보세요.';
+ if(dn&&fd)return '체지방과 함께 근육도 줄었어요. 단백질(체중 1kg당 1.6g 정도)과 근력 운동 횟수를 챙겨 보세요.';
+ if(dn)return '근육이 조금 줄었어요. 측정 시간·컨디션 차이일 수 있으니, 2~3번 더 재서 흐름을 보세요.';
+ if(fd)return '체지방이 줄었어요. 근육은 그대로 지키고 있어요.';
+ if(fu)return '체지방이 조금 늘었어요. 측정 전 식사·수분 차이일 수 있으니 흐름으로 보세요.';
+ return '지난번과 거의 같아요. 인바디는 같은 시간(아침 공복)에 재야 비교가 정확해요.'}
+function bodySpark(L,k,color){const pts=L.filter(x=>x[k]!=null).slice(-20);if(pts.length<2)return '';const vs=pts.map(x=>x[k]);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1){hi+=.5;lo-=.5}
+ const W=150,H=44,X=i=>4+i*(W-8)/(pts.length-1),Y=v=>4+(1-(v-lo)/(hi-lo))*(H-8);
+ return `<svg viewBox="0 0 ${W} ${H}" class="ibs" role="img" aria-label="${esc(IBM[k][1])} 변화"><path d="${vs.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>${vs.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.5" fill="${color}"><title>${esc(pts[i].d)} ${num(v)}${esc(IBM[k][2])}</title></circle>`).join('')}</svg>`}
+function ibVal(k,v){if(v==null)return '-';const u=U();if((k==='w'||k==='smm'||k==='bfm')&&u==='lb')return num(Math.round(v*LBK*10)/10)+'lb';return num(v)+IBM[k][2]}
+function bodyHTML(){const L=bodyList(),cur=L[L.length-1],prev=L[L.length-2];const photo=aiAvail();
+ const tile=k=>{const v=cur[k];if(v==null)return '';let dl='';if(prev&&prev[k]!=null){const d=Math.round((v-prev[k])*10)/10;const good=k==='smm'?d>0:k==='w'?null:d<0;
+   dl=`<small class="${d===0||good==null?'muted':good?'ibg':'ibb'}">${d>0?'▲':d<0?'▼':''}${num(Math.abs(d))}</small>`}
+  return `<div class="stat"><b>${ibVal(k,v)}</b><span>${esc(IBM[k][1])} ${dl}</span></div>`};
+ const more=cur?['bmi','vfl','bmr','score'].filter(k=>cur[k]!=null).map(k=>`${esc(IBM[k][1])} ${ibVal(k,cur[k])}`).join(' · '):'';
+ return `<div class="sec" id="bodySec"><h2>인바디 기록</h2>
+ <p class="muted">인바디 앱은 다른 앱과 바로 연결되지 않아요. 결과지·앱 화면${photo?' 사진을 찍어 올리거나':'을'} 글로 복사해 붙여 넣으면 숫자를 읽어 와요. 저장 전에 숫자를 확인할 수 있어요.</p>
+ <div class="row" style="flex-wrap:wrap;gap:8px;margin:8px 0">${photo?'<button class="btn" id="ibPhoto">📷 결과지 사진으로</button>':''}<button class="btn" id="ibText">📝 글·숫자로 넣기</button><button class="btn sm" id="ibCsv">📄 파일(CSV) 가져오기</button><input type="file" id="ibCsvIn" accept=".csv,.txt,text/csv,text/plain" hidden>${photo?'<input type="file" id="ibPhotoIn" accept="image/*" hidden>':''}</div>
+ ${cur?`<p><b>${esc(cur.d)}</b> 측정${prev?` <span class="muted">· ${esc(prev.d)}과 비교</span>`:''}</p><div class="stats">${['w','smm','bfm','pbf'].map(tile).join('')}</div>${more?`<p class="muted">${more}</p>`:''}
+ ${prev?`<p>${esc(bodyNote(prev,cur))}</p>`:''}
+ ${L.length>=2?`<div class="row" style="flex-wrap:wrap;gap:12px"><div><span class="muted">골격근량</span>${bodySpark(L,'smm','var(--ok)')}</div><div><span class="muted">체지방량</span>${bodySpark(L,'bfm','var(--red)')}</div></div>`:''}
+ <details><summary class="muted">전체 ${L.length}번 측정 보기</summary><div class="scroll"><table class="sets"><thead><tr><th style="text-align:left">날짜</th><th>체중</th><th>골격근</th><th>체지방</th><th>%</th><th></th></tr></thead><tbody>${L.slice().reverse().map(r=>`<tr><td style="text-align:left">${esc(r.d)}</td><td>${ibVal('w',r.w)}</td><td>${ibVal('smm',r.smm)}</td><td>${ibVal('bfm',r.bfm)}</td><td>${r.pbf!=null?num(r.pbf):'-'}</td><td><button class="btn sm" data-ibdel="${esc(r.d)}" aria-label="${esc(r.d)} 기록 지우기">지우기</button></td></tr>`).join('')}</tbody></table></div></details>`
+ :'<p class="muted">아직 기록이 없어요. 인바디를 잰 날 한 번 넣어 두면, 다음 측정부터 근육·체지방 변화를 비교해 드려요.</p>'}</div>`}
+/* 확인·수정 화면 (사진·글·직접 입력 모두 여기서 저장) */
+function bodyForm(rec,src,note){rec=rec||{};const u=U(),lb=u==='lb';const shown=k=>{const v=rec[k];if(v==null)return '';return lb&&(k==='w'||k==='smm'||k==='bfm')?Math.round(v*LBK*10)/10:v};
+ dialog(`<h2>인바디 숫자 확인</h2>${note?`<p class="muted">${esc(note)}</p>`:''}<form id="ibf" novalidate>
+ <div class="fld"><label for="ib-d">측정 날짜</label><input id="ib-d" type="date" max="${today()}" value="${esc(rec.d||today())}" required></div>
+ ${IBF.map(([k,n,un])=>{const uu=lb&&(k==='w'||k==='smm'||k==='bfm')?'lb':un;return `<div class="fld"><label for="ib-${k}">${esc(n)}${uu?` (${uu})`:''}${k==='w'||k==='smm'||k==='bfm'||k==='pbf'?'':' · 선택'}</label><input id="ib-${k}" type="number" inputmode="decimal" step="any" value="${esc(shown(k))}"></div>`}).join('')}
+ <p class="muted">체중과 체지방률만 넣어도 체지방량은 자동으로 계산해요.</p><p class="err" id="ib-err"></p>
+ <div class="row"><button type="button" class="btn" id="ib-x">취소</button><button class="btn pri grow">저장</button></div></form>`,b=>{
+ b.querySelector('#ib-x').onclick=closeDlg;
+ b.querySelector('#ibf').onsubmit=ev=>{ev.preventDefault();const o={d:b.querySelector('#ib-d').value};const er=b.querySelector('#ib-err');
+  for(const [k,n,,lo,hi] of IBF){const s=b.querySelector('#ib-'+k).value.trim();if(!s)continue;let v=+s;if(lb&&(k==='w'||k==='smm'||k==='bfm'))v=v/LBK;
+   if(!Number.isFinite(v)||v<lo||v>hi){er.textContent=`${n} 값이 이상해요. 다시 확인해 주세요`;b.querySelector('#ib-'+k).focus();return}o[k]=v}
+  if(!/^\d{4}-\d\d-\d\d$/.test(o.d)||o.d>today()){er.textContent='측정 날짜를 확인해 주세요';return}
+  if(o.w==null&&o.smm==null&&o.pbf==null&&o.bfm==null){er.textContent='체중·골격근량·체지방 중 하나는 넣어 주세요';return}
+  if(o.w!=null&&((o.smm!=null&&o.smm>=o.w)||(o.bfm!=null&&o.bfm>=o.w))){er.textContent='골격근량·체지방량은 체중보다 작아야 해요';return}
+  if(!bodySave([o],src)){er.textContent='저장할 숫자가 없어요';return}closeDlg();renderAll();toast(`${o.d} 인바디 기록을 저장했어요`)}})}
+function bodyTextDlg(){dialog(`<h2>글·숫자로 넣기</h2><p class="muted">인바디 앱 결과 화면의 글을 복사해 붙여 넣거나, 아래처럼 적어 주세요.<br>예) 2026.12.16 체중 72.3kg 골격근량 32.1kg 체지방률 18.5% 내장지방 6</p>
+ <div class="fld"><label for="ib-txt">인바디 결과</label><textarea id="ib-txt" rows="6" maxlength="5000"></textarea></div><p class="err" id="ib-terr"></p>
+ <div class="row"><button type="button" class="btn" id="ib-hand">직접 칸에 넣기</button><button type="button" class="btn pri grow" id="ib-read">읽기</button></div>`,b=>{
+ b.querySelector('#ib-hand').onclick=()=>bodyForm({},'hand');
+ b.querySelector('#ib-read').onclick=()=>{const r=parseInbody(b.querySelector('#ib-txt').value);if(!r){b.querySelector('#ib-terr').textContent='숫자를 찾지 못했어요. "체중 72.3 골격근량 32.1"처럼 이름과 숫자를 같이 적어 주세요';return}
+  bodyForm(r,'text','읽은 숫자예요. 틀린 칸은 고친 뒤 저장하세요.')}})}
+/* 사진 → 긴 변 1600px JPEG로 줄인 뒤 AI에게 숫자만 읽게 한다 (사진은 저장하지 않음) */
+async function ibShrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 열지 못했어요'));i.src=url});
+ const s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 줄이지 못했어요')),'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+const IBPROMPT='이 사진은 인바디(InBody) 체성분 결과지 또는 인바디 앱 화면이다. 사진에 실제로 보이는 숫자만 읽는다. 보이지 않거나 확실하지 않은 값은 null로 둔다. 추측하거나 계산해서 채우지 않는다.\n'+
+ '필드: date(측정 날짜 YYYY-MM-DD, 없으면 빈 문자열), unit(무게 단위 kg 또는 lb), weight(체중), smm(골격근량), bfm(체지방량), pbf(체지방률 %), bmi, vfl(내장지방 레벨), bmr(기초대사량 kcal), score(인바디 점수), isInbody(인바디 결과가 맞으면 true).\n'+
+ '여러 날짜가 있으면 가장 최근 측정 하나만 읽는다. 표준 범위(예: 55.0~74.4) 숫자가 아니라 본인 측정값을 읽는다.';
+async function blobB64(b){const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+async function ibReadPhoto(blob){if(SRV){const r=await api('POST','ai',{prompt:IBPROMPT,tier:'default',schema:'inbody',image:await blobB64(blob),mt:'image/jpeg'});acct.aiLeft=r.aiLeft;return r.json}
+ const sm=await getSample();if(typeof sm.limits==='function'){let lim=null;try{lim=await sm.limits()}catch(e){}if(lim&&!lim.images){const x=new Error('이 화면에서는 사진 읽기를 쓸 수 없어요. 글로 넣어 주세요');x.code='no_images';throw x}}
+ const full=IBPROMPT+'\n\n반드시 JSON 하나만 출력한다.';if(typeof sm.json==='function')return await sm.json(full,{modelTier:'default',images:[blob]});
+ const r=await sm(full,{modelTier:'default',images:[blob]});const t=r.text||'';return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+function ibFromAI(j){if(!j||typeof j!=='object')return null;if(j.isInbody===false)return null;const lb=String(j.unit||'').toLowerCase().startsWith('lb'),f=k=>j[k]==null?null:(lb?+j[k]/LBK:+j[k]);
+ return ibClean({d:ibDate(j.date)||today(),w:f('weight'),smm:f('smm'),bfm:f('bfm'),pbf:j.pbf,bmi:j.bmi,vfl:j.vfl,bmr:j.bmr,score:j.score},S.profile&&S.profile.ht)}
+async function bodyPhoto(file){if(!file)return;if(!/^image\//.test(file.type)){toast('사진 파일을 골라 주세요');return}if(file.size>25e6){toast('사진이 너무 커요');return}
+ dialog('<h2>사진 읽는 중…</h2><p class="muted">숫자만 읽고 사진은 저장하지 않아요. 10~30초쯤 걸려요.</p><div class="spin" aria-hidden="true"></div>');
+ try{const j=await ibReadPhoto(await ibShrink(file));const r=ibFromAI(j);if(!r){closeDlg();toast('인바디 숫자를 찾지 못했어요. 결과 부분이 잘 보이게 다시 찍거나 글로 넣어 주세요');return}
+  bodyForm(r,'photo','사진에서 읽은 숫자예요. 결과지와 한 번 맞춰 보고, 틀린 칸은 고친 뒤 저장하세요.')}
+ catch(e){closeDlg();if(e&&(e.code==='not_granted'||e.code==='no_images'))toast(e.message&&e.code==='no_images'?e.message:'AI 사용이 허용되지 않아 사진을 읽지 못했어요. 글로 넣어 주세요');else toast((e&&e.message&&e.status)?e.message:'사진을 읽지 못했어요. 글로 넣어 주세요')}}
+async function bodyCsv(file){if(!file)return;if(file.size>3e6){toast('파일이 너무 커요 (3MB까지)');return}let txt='';try{txt=await file.text()}catch(e){toast('파일을 읽지 못했어요');return}
+ const {recs,bad,err}=parseInbodyCSV(txt);if(err||!recs.length){toast(err||'가져올 기록이 없어요');return}
+ dialog(`<h2>인바디 기록 가져오기</h2><p>${recs.length}번 측정 (${esc(recs[0].d)} ~ ${esc(recs[recs.length-1].d)})을 찾았어요.${bad?` 날짜나 숫자가 없는 ${bad}줄은 건너뛰어요.`:''} 같은 날짜 기록은 새 숫자로 바꿔요.</p>
+ <div class="scroll"><table class="sets"><thead><tr><th style="text-align:left">날짜</th><th>체중</th><th>골격근</th><th>체지방</th><th>%</th></tr></thead><tbody>${recs.slice(-6).reverse().map(r=>`<tr><td style="text-align:left">${esc(r.d)}</td><td>${ibVal('w',r.w)}</td><td>${ibVal('smm',r.smm)}</td><td>${ibVal('bfm',r.bfm)}</td><td>${r.pbf!=null?num(r.pbf):'-'}</td></tr>`).join('')}</tbody></table></div>${recs.length>6?'<p class="muted">최근 6개만 미리 보여요</p>':''}
+ <div class="row"><button type="button" class="btn" id="ib-cx">취소</button><button type="button" class="btn pri grow" id="ib-cgo">가져오기</button></div>`,b=>{
+ b.querySelector('#ib-cx').onclick=closeDlg;b.querySelector('#ib-cgo').onclick=()=>{const n=bodySave(recs,'csv');closeDlg();renderAll();toast(`인바디 기록 ${n}개를 가져왔어요`)}})}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#ibPhoto,#ibText,#ibCsv,[data-ibdel]');if(!t)return;
+ if(t.id==='ibText')bodyTextDlg();else if(t.id==='ibPhoto')$('#ibPhotoIn').click();else if(t.id==='ibCsv')$('#ibCsvIn').click();
+ else if(t.dataset.ibdel){const d=t.dataset.ibdel,old=bodyList().find(x=>x.d===d);bodyDel(d);renderAll();toast(`${d} 인바디 기록을 지웠어요`,'되돌리기',()=>{if(old){S.coach.body=[...bodyList(),old].sort((a,b)=>a.d.localeCompare(b.d));save('coach');renderAll()}})}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='ibCsvIn'){bodyCsv(t.files[0]);t.value=''}else if(t.id==='ibPhotoIn'){bodyPhoto(t.files[0]);t.value=''}});
 
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
