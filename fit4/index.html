@@ -322,6 +322,7 @@ a.yt{display:inline-block;padding:12px 0}
 .ibs{display:block;width:150px;height:44px}.ibg{color:var(--ok);font-weight:700}.ibb{color:var(--red);font-weight:700}
 .spin{width:34px;height:34px;margin:14px auto;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.stb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:96px;margin:6px 0}.stb div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}.stb i{display:block;width:70%;min-height:2px;background:var(--mus);border-radius:4px 4px 0 0}.stb i.ok{background:var(--ok)}.stb span{font-size:13px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1241,6 +1242,7 @@ function renderLog(){const v=$('#v-log');const ds=doneSessions();const now=new D
  <div class="sec"><h2>무게 추이</h2>${used.length?`<div class="fld" style="max-width:320px"><label for="chartSel">운동</label><select id="chartSel">${used.map(id=>`<option value="${esc(id)}" ${id===chartEx?'selected':''}>${esc(EXM[id].n)}</option>`).join('')}</select></div><div class="chart" id="chart"></div><p class="muted">빨간 선: 그날 최고 무게 · 회색 점선: 추정 1RM (12회 이하 세트, 횟수+여유 횟수로 Epley와 Brzycki 평균)</p>`:'<p class="muted">아직 기록이 없어요. 오늘 탭에서 첫 세트를 완료하면 여기에 그래프가 생겨요.</p>'}</div>
  ${prs.length?`<div class="sec"><h2>최고 기록 (PR)</h2><div class="scroll"><table class="sets"><thead><tr><th style="text-align:left">운동</th><th>최고 무게</th><th>추정 1RM</th><th>최고 볼륨</th></tr></thead><tbody>${(prAll?prs:prs.slice(0,8)).map(x=>`<tr><td style="text-align:left">${esc(EXM[x.id].n)}</td><td>${num(x.b.w)}${u}</td><td>${x.b.e1?num(Math.round(x.b.e1*10)/10)+u:'-'}</td><td>${Math.round(x.b.vol).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>${prs.length>8?`<button class="btn sm" id="prMore">${prAll?'접기':`전체 ${prs.length}개 보기`}</button>`:''}</div>`:''}
  ${bwHTML()}
+ ${stepsHTML()}
  ${bodyHTML()}
  ${badgesHTML()}
  ${aiReady()?`<div class="ai sec"><h3>AI 주간 리포트</h3><p class="muted">최근 7일 부위별 볼륨, PR, 정체 운동, 출석만 보내요.${aiLeftNote()}</p><button class="btn" id="aiWeek">리포트 받기</button><div class="out" id="aiWeekOut"></div></div>`:''}
@@ -1331,7 +1333,7 @@ function calcPlates(){const o=$('#pc-out');if(!o)return;const t=Number($('#pc-t'
 function calcRM(){const o=$('#rm-out');if(!o)return;const w=Number($('#rm-w').value),r=Number($('#rm-r').value);if(!(w>0)||!(r>=1&&r<=20)){o.innerHTML='<p class="muted">무게와 1~20회 사이 횟수를 넣어 주세요.</p>';return}
  const ep=w*(1+r/30),bz=w/(1.0278-.0278*r),m=(ep+bz)/2,u=U();o.innerHTML=`<p><b>추정 1RM 약 ${num(Math.round(m*10)/10)}${u}</b> <span class="muted">(Epley ${num(Math.round(ep*10)/10)}, Brzycki ${num(Math.round(bz*10)/10)}. 10회 이하일 때 더 정확)</span></p><div class="scroll"><table class="sets"><thead><tr><th>강도</th><th>무게</th><th>대략 횟수</th></tr></thead><tbody>${[[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15]].map(([p,n])=>`<tr><td>${p}%</td><td>${num(Math.round(m*p/10)/10)}${u}</td><td>${n}회</td></tr>`).join('')}</tbody></table></div>`}
 function csv(){const rows=[['날짜','분할','운동','세트','종류','무게('+U()+')','횟수','여유횟수','통증','PR']];doneSessions().forEach(s=>(s.sets||[]).forEach(x=>rows.push([s.date,'D'+s.split,EXM[x.ex]?.n||x.ex,x.n,x.type==='w'?'워밍업':'본세트',x.w||0,x.r,x.rir??'',x.pain?'Y':'',x.pr?'Y':''])));return rows.map(r=>r.map(c=>{let t=String(c);if(/^[=+\-@]/.test(t))t="'"+t;return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(',')).join('\n')}
-function backup(){return JSON.stringify({app:'fit4',ver:2,at:new Date().toISOString(),profile:S.profile,gear:S.gear,routine:S.routine,custom:S.custom,sessions:S.sessions,bw:bwList(),...(typeof bodyList==='function'?{body:bodyList()}:{})},null,1)}
+function backup(){return JSON.stringify({app:'fit4',ver:2,at:new Date().toISOString(),profile:S.profile,gear:S.gear,routine:S.routine,custom:S.custom,sessions:S.sessions,bw:bwList(),...(typeof bodyList==='function'?{body:bodyList(),steps:stepsList()}:{})},null,1)}
 function markBackup(){S.lastBackup=Date.now();persist()}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return true}catch(e){dialog(`<h2>직접 복사하세요</h2><textarea class="code" aria-label="복사할 내용" style="width:100%" readonly>${esc(t)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn pri" id="dlgok">닫기</button></div>`,b=>{b.querySelector('textarea').select();b.querySelector('#dlgok').onclick=closeDlg});return true}}
 /* 가져오기 전에 무엇이 바뀌는지 미리 보여준다 */
@@ -1357,6 +1359,7 @@ function importData(txt,opt){opt=opt||{};let o;try{o=JSON.parse(txt)}catch(e){re
  if(o.routine&&o.routine.days&&typeof o.routine.days==='object'&&(!S.routine||!keepP)){const r=sanObj(o.routine);for(const d of Object.keys(r.days||{}))r.days[d]=(Array.isArray(r.days[d])?r.days[d]:[]).filter(x=>EXM[x]);if(Object.values(r.days).some(a=>a.length)){S.routine=r;S.dirty.routine=1}}
  if(Array.isArray(o.bw)){const L=bwList(),have=new Set(L.map(x=>x[0]));for(const x of o.bw.slice(0,2000))if(Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(+x[1])&&+x[1]>20&&+x[1]<400&&!have.has(x[0]))L.push(Number.isFinite(+x[2])&&+x[2]>=40&&+x[2]<=200?[x[0],+x[1],+x[2]]:[x[0],+x[1]]);S.coach.bw=L.sort((a,b)=>a[0].localeCompare(b[0]));S.dirty.coach=1}
  if(Array.isArray(o.body)&&typeof bodySave==='function'){const c=bodySave(o.body.slice(0,1000).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.d)),'backup');if(c)S.dirty.coach=1}
+ if(Array.isArray(o.steps)&&typeof stepsSet==='function'){const have=new Set(stepsList().map(x=>x[0]));for(const x of o.steps.slice(-730))if(Array.isArray(x)&&!have.has(x[0])&&Number.isInteger(+x[1]))stepsSet(String(x[0]),+x[1])}
  save('routine');return `${n}개 세션을 가져왔어요${f!==1?` (${bu}→${U()} 무게 변환)`:''}${!keepP?' · 프로필·루틴도 백업 것으로 바꿨어요':''}`}
 /* 백업 암호화(선택): 비밀번호 → PBKDF2-SHA256 31만 회 → AES-GCM 256비트. 비밀번호는 저장하지 않는다 */
 function bkB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
@@ -2538,19 +2541,25 @@ function swapHTML(){const L=swapReview();if(!L.length)return'';const u=U();
  숫자가 없는 항목("inner thigh, outer thigh 27.5키로 15번 2세트")은 바로 뒤 항목의 숫자를 같이 쓴다. */
 const TXALIAS=[[/이너\s*타이|inner\s*thigh|안쪽\s*허벅지|허벅지\s*안쪽|어덕션|adduct/i,'hipadd'],[/아우터\s*타이|outer\s*thigh|바깥\s*허벅지|허벅지\s*바깥|어브덕션|애브덕션|abduct/i,'hipabd'],
  [/레그\s*프레스|leg\s*press/i,'lpress'],[/랫\s*풀\s*다운|랫풀|lat\s*pull/i,'latpd'],[/앉아서\s*(댕|당)기|시티드\s*(케이블\s*)?로우|케이블\s*로우|seated\s*row|로우\s*머신/i,'seatrow'],
- [/레그\s*컬|leg\s*curl/i,'legcurl'],[/레그\s*익스텐션|leg\s*ext/i,'legext'],[/벤치\s*프레스|bench/i,'bench'],[/스쿼트/i,'gobsq'],[/푸시업|팔굽혀/i,'pushup'],[/플랭크/i,'plank']];
+ [/레그\s*컬|leg\s*curl/i,'legcurl'],[/머신\s*숄더|숄더\s*프레스\s*머신|어깨\s*(?:로\s*)?미는\s*머신/i,'mshp'],[/숄더\s*프레스|shoulder\s*press|어깨\s*(?:로\s*)?(?:미는|밀기|프레스)/i,'dbsp'],[/레그\s*익스텐션|leg\s*ext/i,'legext'],[/벤치\s*프레스|bench/i,'bench'],[/스쿼트/i,'gobsq'],[/푸시업|팔굽혀/i,'pushup'],[/플랭크/i,'plank']];
 const txNorm=t=>String(t).toLowerCase().replace(/\(.*?\)/g,'').replace(/[\s·\-_.]/g,'');
 function txMatch(t){for(const [re,id] of TXALIAS)if(re.test(t)&&EXM[id])return id;
  const n=txNorm(t.replace(/\d+(\.\d+)?\s*(키로그램|키로|킬로|kg|lb|파운드|개씩|개|번씩|번|회씩|회|세트|초)?/gi,''));if(n.length<2)return null;
  let best=null,bl=0;for(const e of Object.values(EXM)){const k=txNorm(e.n);if(!k)continue;if((n.includes(k)||k.includes(n))&&k.length>bl){best=e.id;bl=k.length}}return best}
 function txNums(t){const g=(re)=>{const m=t.match(re);return m?+m[1]:null};
- const w=g(/(\d+(?:\.\d+)?)\s*(?:키로그램|키로|킬로|kg|㎏)/i),lb=g(/(\d+(?:\.\d+)?)\s*(?:lb|파운드)/i),r=g(/(\d+)\s*(?:개|번|회|reps?|초)/i),sets=g(/(\d+)\s*세트/);
+ const w=g(/(\d+(?:\.\d+)?)\s*(?:키로그램|키로|킬로|kg|㎏)/i)??g(/(\d+(?:\.\d+)?)\s*(?:짜리|으로|로|씩)(?!\s*(?:개|번|회|세트|초))/),lb=g(/(\d+(?:\.\d+)?)\s*(?:lb|파운드)/i),r=g(/(\d+)\s*(?:개|번|회|reps?|초)/i),sets=g(/(\d+)\s*세트/);
  return{w:w!=null?{v:w,u:'kg'}:lb!=null?{v:lb,u:'lb'}:null,r,sets,tm:/\d+\s*초/.test(t)}}
 /* 러닝머신·걷기: 속도(km/h)·거리(km)·시간(분), 준비/마무리 구분. 둘 중 둘을 알면 나머지를 계산 */
 const CARDRE=/러닝\s*머신|런닝\s*머신|트레드\s*밀|treadmill|걸었|걷기|걸음|뛰었|달리|조깅|유산소|사이클|자전거/i;
+/* 걸음 수: 15000보 · 1만5천보 · 만보 · 15,000걸음 */
+function parseSteps(t){t=String(t);let n=null,m;
+ if((m=t.match(/(\d+(?:\.\d+)?)\s*만\s*(?:(\d)\s*천)?\s*(?:보|걸음)/)))n=+m[1]*10000+(m[2]?+m[2]*1000:0);
+ else if((m=t.match(/(?:^|[^\d.])만\s*(?:(\d)\s*천)?\s*(?:보|걸음)/)))n=10000+(m[1]?+m[1]*1000:0);
+ else if((m=t.match(/(\d[\d,]*)\s*(?:보|걸음)(?!\s*(?:씩|뒤|앞))/)))n=+m[1].replace(/,/g,'');
+ return n!=null&&n>=100&&n<=100000?{steps:Math.round(n),src:t.trim()}:null}
 function parseCardio(t){if(!CARDRE.test(t))return null;const g=re=>{const m=t.match(re);return m?+m[1]:null};
- let kmh=g(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/i)??g(/속도\s*(\d+(?:\.\d+)?)/);
- const t2=t.replace(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/gi,' ');const km0=t2.match(/(\d+(?:\.\d+)?)\s*(?:km|㎞|키로|킬로)/i);let km=km0?+km0[1]:null;
+ let kmh=g(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/i)??g(/(?:속도|시속)\s*(\d+(?:\.\d+)?)/)??g(/(\d+(?:\.\d+)?)\s*속도/);
+ const t2=t.replace(/(\d+(?:\.\d+)?)\s*(?:km\/h|㎞\/h|키로\s*\/\s*h|킬로\s*\/\s*h|kmh|키로\s*속도|km\s*속도)/gi,' ').replace(/(?:속도|시속)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*속도/g,' ');const km0=t2.match(/(\d+(?:\.\d+)?)\s*(?:km|㎞|키로|킬로)/i);let km=km0?+km0[1]:null;
  let min=g(/(\d+(?:\.\d+)?)\s*분/);if(kmh&&km&&!min)min=Math.round(km/kmh*600)/10;else if(kmh&&min&&!km)km=Math.round(kmh*min/60*100)/100;else if(km&&min&&!kmh)kmh=Math.round(km/(min/60)*10)/10;
  const warmOnly=/워밍업만|준비\s*운동만/.test(t),coolOnly=/마무리만|쿨\s*다운만/.test(t);
  const cool=coolOnly||(!warmOnly&&/마무리|쿨\s*다운|끝나고|운동\s*후/.test(t)&&!/워밍업|준비/.test(t));
@@ -2559,7 +2568,7 @@ function parseCardio(t){if(!CARDRE.test(t))return null;const g=re=>{const m=t.ma
 const CARDN={walk:'걷기',run:'달리기',bike:'자전거'};
 function cardioText(c){return `${c.ph==='cool'?'마무리':'준비'} ${c.kind==='bike'?'자전거':'러닝머신 '+(CARDN[c.kind]||'걷기')}${c.kmh?` ${num(c.kmh)}km/h`:''}${c.km?` · ${num(c.km)}km`:''}${c.min?` · ${num(c.min)}분`:''}`}
 function parseLog(text){const parts=String(text||'').split(/[,\n，;]|그리고/).map(x=>x.trim()).filter(Boolean);const rows=[];let wait=[];
- for(const p of parts){const cd=parseCardio(p);if(cd){rows.push(cd);continue}const id=txMatch(p),nm=txNums(p);const has=nm.r!=null||nm.w!=null;
+ for(const p of parts){const st=parseSteps(p);if(st){rows.push(st);continue}const cd=parseCardio(p);if(cd){rows.push(cd);continue}const id=txMatch(p),nm=txNums(p);const has=nm.r!=null||nm.w!=null;
   if(!has){if(id)wait.push({src:p,id});continue}
   for(const x of [...wait,{src:p,id}])rows.push({src:x.src,id:x.id,w:nm.w,r:nm.r,sets:Math.min(10,Math.max(1,nm.sets||1))});wait=[]}
  for(const x of wait)rows.push({src:x.src,id:x.id,w:null,r:null,sets:1});return rows}
@@ -2570,13 +2579,14 @@ function textLogDlg(){const u=U();const opts=sel=>'<option value="">운동 고�
  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:10px"><button class="btn" id="dlgx">닫기</button><button class="btn pri" id="txSave" disabled>기록하기</button></div>`,b=>{
   b.querySelector('#dlgx').onclick=closeDlg;const out=b.querySelector('#txOut'),save=b.querySelector('#txSave');
   b.querySelector('#txParse').onclick=()=>{const rows=parseLog(b.querySelector('#txIn').value);if(!rows.length){out.innerHTML='<p class="muted">나눌 내용이 없어요</p>';save.disabled=true;return}
-   out.innerHTML=`<p class="muted">맞는지 확인하고 틀린 곳은 고쳐 주세요. 무게 단위: ${u}</p>`+rows.map((x,i)=>{if(x.cardio)return cardioRow(x,i);const w=x.w?(x.w.u===u?x.w.v:Math.round((u==='lb'?x.w.v*2.2046:x.w.v/2.2046)*10)/10):'';
+   out.innerHTML=`<p class="muted">맞는지 확인하고 틀린 곳은 고쳐 주세요. 무게 단위: ${u}</p>`+rows.map((x,i)=>{if(x.steps)return `<div class="card strow" data-i="${i}" style="padding:8px;margin:6px 0"><p class="muted" style="margin:0 0 4px">"${esc(x.src)}"</p><label>오늘 걸음 수 <input id="stN${i}" type="number" inputmode="numeric" min="100" max="100000" value="${x.steps}" style="width:100px"> 보</label></div>`;if(x.cardio)return cardioRow(x,i);const w=x.w?(x.w.u===u?x.w.v:Math.round((u==='lb'?x.w.v*2.2046:x.w.v/2.2046)*10)/10):'';
     return `<div class="card txrow" data-i="${i}" style="padding:8px;margin:6px 0"><p class="muted" style="margin:0 0 4px">"${esc(x.src)}"</p><label class="sr" for="txE${i}">운동</label><select id="txE${i}" style="width:100%">${opts(x.id)}</select>
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label>무게 <input id="txW${i}" type="number" inputmode="decimal" step="0.5" min="0" value="${w}" style="width:72px"> ${u}</label><label>횟수 <input id="txR${i}" type="number" inputmode="numeric" min="1" max="600" value="${x.r??''}" style="width:60px"></label><label>세트 <input id="txS${i}" type="number" inputmode="numeric" min="1" max="10" value="${x.sets}" style="width:52px"></label></div></div>`}).join('');save.disabled=false};
   save.onclick=()=>{const cds=[...out.querySelectorAll('.cdrow')].map(el=>cardioRead(b,el.dataset.i));if(cds.some(x=>!x)){toast('러닝머신은 속도·거리·시간 중 하나 이상을 넣어 주세요');return}
    const rows=[...out.querySelectorAll('.txrow')].map(el=>{const i=el.dataset.i;return{id:b.querySelector('#txE'+i).value,w:+b.querySelector('#txW'+i).value||0,r:+b.querySelector('#txR'+i).value,sets:+b.querySelector('#txS'+i).value}});
    const bad=rows.filter(x=>!EXM[x.id]||!(x.r>=1&&x.r<=600&&Number.isInteger(x.r))||!(x.sets>=1&&x.sets<=10)||x.w<0||x.w>WMAX());if(bad.length){toast('운동 이름·횟수(1 이상 정수)·세트(1~10)를 확인해 주세요');return}
-   const n=textLogSave(rows,cds);if(n||cds.length){closeDlg();renderAll();toast('오늘 기록에 넣었어요: '+[n?`${n}세트`:'',cds.length?`러닝머신 ${cds.length}건`:''].filter(Boolean).join(' · '))}}})}
+   const sts=[...out.querySelectorAll('.strow')].map(el=>+b.querySelector('#stN'+el.dataset.i).value);if(sts.some(v=>!(Number.isInteger(v)&&v>=100&&v<=100000))){toast('걸음 수는 100~100000 사이 정수로 넣어 주세요');return}
+   const n=rows.length||cds.length?textLogSave(rows,cds):0;if(sts.length)stepsSet(today(),sts[sts.length-1]);if(n||cds.length||sts.length){closeDlg();renderAll();toast('오늘 기록에 넣었어요: '+[n?`${n}세트`:'',cds.length?`러닝머신 ${cds.length}건`:'',sts.length?`${sts[sts.length-1].toLocaleString()}보`:''].filter(Boolean).join(' · '))}}})}
 /* 진행 중인 운동이 있으면 거기에 더하고, 없으면 오늘 끝난 운동으로 저장 (그날 루틴과 가장 많이 겹치는 날로) */
 function cardioRow(x,i){return `<div class="card cdrow" data-i="${i}" style="padding:8px;margin:6px 0"><p class="muted" style="margin:0 0 4px">"${esc(x.src||'')}"</p><div class="row" style="gap:6px;flex-wrap:wrap">
  <label class="sr" for="cdP${i}">준비/마무리</label><select id="cdP${i}"><option value="warm"${x.ph!=='cool'?' selected':''}>준비 (워밍업)</option><option value="cool"${x.ph==='cool'?' selected':''}>마무리</option></select>
@@ -2741,6 +2751,16 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
  if(t.id==='ibText')bodyTextDlg();else if(t.id==='ibPhoto')$('#ibPhotoIn').click();else if(t.id==='ibCsv')$('#ibCsvIn').click();
  else if(t.dataset.ibdel){const d=t.dataset.ibdel,old=bodyList().find(x=>x.d===d);bodyDel(d);renderAll();toast(`${d} 인바디 기록을 지웠어요`,'되돌리기',()=>{if(old){S.coach.body=[...bodyList(),old].sort((a,b)=>a.d.localeCompare(b.d));save('coach');renderAll()}})}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='ibCsvIn'){bodyCsv(t.files[0]);t.value=''}else if(t.id==='ibPhotoIn'){bodyPhoto(t.files[0]);t.value=''}});
+/* ================= 걸음 수 =================
+   S.coach.steps = [['YYYY-MM-DD', 걸음]] (날짜마다 하나). 글로 기록("15000보 걸었어")이나 기록 탭에서 넣는다. */
+function stepsList(){return ((S.coach&&S.coach.steps)||[]).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<=100000).sort((a,b)=>a[0].localeCompare(b[0]))}
+function stepsSet(d,n){n=Math.round(+n);if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(n>=0&&n<=100000))return false;S.coach.steps=[...stepsList().filter(x=>x[0]!==d),...(n>0?[[d,n]]:[])].sort((a,b)=>a[0].localeCompare(b[0])).slice(-730);save('coach');return true}
+function stepsHTML(){const L=stepsList(),by=Object.fromEntries(L),days=[];for(let i=6;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);const d=dstr(t);days.push([d,by[d]||0])}
+ const has=days.filter(x=>x[1]>0),avg=has.length?Math.round(has.reduce((a,x)=>a+x[1],0)/has.length):0,mx=Math.max(10000,...days.map(x=>x[1])),W='일월화수목금토';
+ return `<div class="sec" id="stepSec"><h2>걸음 수</h2><form id="stf" class="row" style="gap:8px;flex-wrap:wrap"><label class="sr" for="st-in">오늘 걸음 수</label><input id="st-in" type="number" inputmode="numeric" min="0" max="100000" step="1" placeholder="오늘 걸음 수" value="${by[today()]||''}" style="max-width:150px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);color:var(--ink)"><span>보</span><button class="btn">저장</button></form><p class="err" id="stErr"></p>
+ ${has.length?`<p class="muted">최근 7일 중 ${has.length}일 기록 · 평균 ${avg.toLocaleString()}보</p><div class="stb">${days.map(([d,n])=>`<div title="${esc(d)} ${n.toLocaleString()}보"><i style="height:${Math.round(n/mx*100)}%"${n>=10000?' class="ok"':''}></i><span>${W[new Date(d+'T12:00').getDay()]}</span></div>`).join('')}</div><p class="muted">초록 막대: 1만 보 이상. 하루 7천~1만 보 정도부터 건강 효과가 커진다는 연구가 많아요 (Paluch et al., 2022).</p>`:'<p class="muted">휴대폰 건강 앱의 오늘 걸음 수를 넣거나, 글로 기록에 "15000보 걸었어"라고 적어도 돼요.</p>'}</div>`}
+document.addEventListener('submit',ev=>{if(ev.target.id!=='stf')return;ev.preventDefault();const v=$('#st-in').value.trim(),n=Number(v);
+ if(v===''||!Number.isInteger(n)||n<0||n>100000){$('#stErr').textContent='0~100000 사이 정수로 넣어 주세요';return}stepsSet(today(),n);renderAll();toast(n?`오늘 ${n.toLocaleString()}보를 기록했어요`:'오늘 걸음 수를 지웠어요')});
 
 /* ================= 라우팅 / 전체 그리기 ================= */
 const TABS=['today','routine','log','me'];
